@@ -5,7 +5,8 @@
 //  Opening the player adds one step to the browser's history (the next episode only changes the address), so the
 //  browser's Back, the player's ← and Escape all go straight back to where you came from, and a refresh opens the same
 //  show, season and episode again. The app keeps no other address of its own (a refresh puts the rest back from this
-//  tab's own memory, core/tabs.ts), so this is a hash, like the one a link to sign in another device uses.
+//  tab's own memory, core/tabs.ts), so this is a hash, like the one a link to sign in another device uses. The rest of
+//  the app keeps #/<mode>/<tab> (core/address.ts), which leaves #watch/… to this file.
 //
 //  <show> is your entry ("i.<id>"), or what a catalogue calls it ("al.<AniList id>", "tm.<TVmaze id>",
 //  "tmdb.<TMDB id>"); what a search found is kept in this tab's session storage so it opens again as it was.
@@ -17,6 +18,7 @@ import { alDetails, tvmazeShow } from "../sources/sources";
 import { render } from "../core/navigation";
 import { stageOn } from "../extensions/builtins";
 import { W, watchBack, watchOpen } from "./watch";
+import { addressSync, quietBack } from "../core/address";
 
 const PREFIX = "#watch/";
 /** where the player is: the show, and (not for a film) its season, counted from 1, and episode */
@@ -118,8 +120,12 @@ export function routeLeave() {
     if (!placeOf(location.hash)) return;
     if (added) {
         added = false;
-        history.back();
-    } else go("", false);
+        quietBack();
+    } else {
+        // opened by a refresh or a link: no step of this tab's under it, so the address becomes the page's own
+        go("", false);
+        addressSync();
+    }
 }
 /** a show's place, as the address names it: your entry, the one kept from a search, or the catalogue's */
 async function showAt(key: string): Promise<WatchShow | null> {

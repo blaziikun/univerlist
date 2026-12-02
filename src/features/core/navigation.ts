@@ -31,6 +31,7 @@ import { stageOn } from "../extensions/builtins";
 import { RD, renderReader } from "../watch-read/read";
 import { tierSel } from "../library/tiers";
 import { tabOnEnter } from "./tabs";
+import { addressSync } from "./address";
 import { sweepSealed } from "./actions";
 
 /** where in the library to go, and what to filter it by (goLib) */
@@ -254,6 +255,7 @@ export function render() {
     renderSide();
     renderMain();
     if (ui.modal) renderOverlay();
+    addressSync();
 }
 // after a change: redraw what shows it, but not under someone typing
 export function afterChange() {

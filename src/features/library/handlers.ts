@@ -35,11 +35,20 @@ import { combineItems } from "../core/parts";
 import { renderMain, renderSide } from "../core/shell";
 import { FILT_EMPTY, isFiltList, listOrder, VIEW_LIST } from "./library";
 import { BKIND, blockAdded, blocksOf, setBlocks } from "./blocks";
-import { openModal, renderOverlay } from "../core/modals";
+import { closeModal, openModal, renderOverlay } from "../core/modals";
 import { setTier, tierPlace, tierSel } from "./tiers";
 import { closeCtx, openMenu, refreshCtx } from "../core/keys";
 import { afterChange, goLib, goList, goSettings, goStats, goTab, render } from "../core/navigation";
-import { makePrivate, newListId, openItem, patchChar, queueAdd, setStatus, toggleFav } from "./item-actions";
+import {
+    deleteItem,
+    makePrivate,
+    newListId,
+    openItem,
+    patchChar,
+    queueAdd,
+    setStatus,
+    toggleFav,
+} from "./item-actions";
 import { coverPickLoad } from "../core/events";
 import type { ActEl } from "../core/core";
 import type { Modal } from "../core/model";
@@ -330,6 +339,13 @@ export function libraryClick(
             const iid = ctxId();
             closeCtx();
             openModal("listpick", { id: iid });
+            return true;
+        }
+        case "ctx-delete": {
+            const iid = ctxId();
+            closeCtx();
+            if (ui.modal && ui.modal.kind === "item" && ui.modal.id === iid) closeModal();
+            deleteItem(iid);
             return true;
         }
         case "ctx-hide": {

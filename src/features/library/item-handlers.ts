@@ -15,15 +15,12 @@ import {
     errName,
     items,
     linkItems,
-    markDirty,
-    meta,
     nowISO,
     patch,
     quietPatch,
     scheduleSave,
     stateChanged,
     textOf,
-    titleOf,
     toast,
     ui,
     undo,
@@ -52,12 +49,12 @@ import { goList, render } from "../core/navigation";
 import {
     addFromAniList,
     addFromWikidata,
+    deleteItem,
     finishItem,
     itemRefresh,
     logProgress,
     makePrivate,
     makePublic,
-    removeFromQueue,
     setStatus,
     toggleFav,
 } from "./item-actions";
@@ -111,8 +108,11 @@ export async function itemClick(
             return true;
         }
         case "log-add": {
+            // from a cover, it logs without opening the card under it
+            e.stopPropagation();
             const b = items.get(id || "");
             if (b && id) logProgress(id, (b.prog || 0) + Number(k));
+            refreshCtx();
             return true;
         }
         case "log-set":
@@ -293,19 +293,8 @@ export async function itemClick(
             return true;
         case "delete-yes": {
             if (!b) return true;
-            const bid = mid,
-                title = titleOf(b);
             closeModal();
-            removeFromQueue(bid);
-            const linked = (b.links || []).map(l => l.id).filter(x => items.has(x));
-            change("Delete " + title, [bid, ...linked], (x, xid) =>
-                xid === bid ? null : x ? { ...x, links: (x.links || []).filter(l => l.id !== bid) } : undefined
-            );
-            meta.favOrder = meta.favOrder.filter(x => x !== bid);
-            meta.lists = meta.lists.map(l => ({ ...l, ids: l.ids.filter(x => x !== bid) }));
-            if (vault.ids.delete(bid)) vault.sealDue = true;
-            markDirty();
-            toast("Deleted " + title, { label: "Undo", fn: undo });
+            deleteItem(mid);
             return true;
         }
         case "toggle-buy":

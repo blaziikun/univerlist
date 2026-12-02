@@ -18,6 +18,7 @@ import {
     clone,
     closestTo,
     coverCache,
+    curMode,
     entryOf,
     errName,
     fileSync,
@@ -70,15 +71,17 @@ import { ambApply } from "../look/ambience";
 import { W } from "../watch-read/watch";
 import { RD } from "../watch-read/read";
 import { routeRestore } from "../watch-read/route";
+import { addressReady, addressRestore, initAddress } from "./address";
 import { stageOn } from "../extensions/builtins";
 import { focusSearch } from "./search";
 import { closeCtx, runKey } from "./keys";
-import { placeRestore, restoredPlace, tabOnEnter } from "./tabs";
+import { placeRestore, restoredPlace, tabOnEnter, tabsFor } from "./tabs";
 import {
     afterChange,
     applyDensity,
     closeSettings,
     goSettings,
+    goTab,
     render,
     savePrefs,
     setMode,
@@ -401,6 +404,24 @@ export function joinOnStart() {
 }
 // ── start-up: what this file does once every file has loaded (core/start.ts) ──
 export function initEvents() {
+    // Back, Forward and links: the app goes where the address says (core/address.ts)
+    initAddress({
+        page: (page, sec) => {
+            if (page === "settings") goSettings(sec || undefined);
+            else {
+                ui.page = page;
+                render();
+            }
+        },
+        mode: id => setMode(id),
+        tab: k => {
+            if (tabsFor(curMode()).includes(k)) goTab(k);
+        },
+        card: id => {
+            if (id) openItem(id);
+            else if (ui.modal && ui.modal.kind === "item") closeModal();
+        },
+    });
     // ═══════════════════════════════════════════
     //  CLICKS
     // ═══════════════════════════════════════════
@@ -830,11 +851,16 @@ export function initEvents() {
         // the player's address (#watch/…): the same show, season and episode open again
         else if (stageOn() && routeRestore()) {
             /* the player opens as the show's details arrive */
+        } else if (addressRestore()) {
+            /* the place in the address (a link, or a refresh): its mode, tab and card */
+            if (back && restoredPlace.y)
+                requestAnimationFrame(() => setTimeout(() => scrollTo(0, restoredPlace.y), 60));
         } else if (back) {
             if (restoredPlace.item) openItem(restoredPlace.item);
             if (restoredPlace.y) requestAnimationFrame(() => setTimeout(() => scrollTo(0, restoredPlace.y), 60));
         }
         booted = true;
+        addressReady();
         // only new things are looked up; nothing is retried on its own
         setTimeout(() => autoCovers(), 1500);
         if (

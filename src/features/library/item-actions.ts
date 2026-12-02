@@ -9,6 +9,7 @@ import {
     change,
     changeMeta,
     cleanTitle,
+    clone,
     errMessage,
     errName,
     future,
@@ -75,6 +76,38 @@ export function removeFromQueue(id: string) {
         meta.queue = meta.queue.filter(x => x !== id);
         markDirty();
     }
+}
+/** deletes an entry, everywhere it's named (Up next, favourites, lists, what it's linked to), with Undo on the note
+ * that says so. Undo puts all of it back, not only the entry */
+export function deleteItem(id: string) {
+    const b = items.get(id);
+    if (!b) return;
+    const title = titleOf(b),
+        was = { queue: [...meta.queue], favOrder: [...meta.favOrder], lists: clone(meta.lists) },
+        sealed = vault.ids.has(id);
+    removeFromQueue(id);
+    const linked = (b.links || []).map(l => l.id).filter(x => items.has(x));
+    change("Delete " + title, [id, ...linked], (x, xid) =>
+        xid === id ? null : x ? { ...x, links: (x.links || []).filter(l => l.id !== id) } : undefined
+    );
+    meta.favOrder = meta.favOrder.filter(x => x !== id);
+    meta.lists = meta.lists.map(l => ({ ...l, ids: l.ids.filter(x => x !== id) }));
+    if (vault.ids.delete(id)) vault.sealDue = true;
+    markDirty();
+    afterChange();
+    toast("Deleted " + cleanTitle(title), {
+        label: "Undo",
+        fn: () => {
+            undo();
+            Object.assign(meta, was);
+            if (sealed) {
+                vault.ids.add(id);
+                vault.sealDue = true;
+            }
+            markDirty();
+            afterChange();
+        },
+    });
 }
 export function setStatus(id: string, s: Status) {
     const was = items.get(id);

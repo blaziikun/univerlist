@@ -818,15 +818,18 @@ export const DEFAULT_LAYOUT: Layout = {
     charView: "grid",
     peopleView: "grid",
     uniExclude: [],
+    // a new library's overview: what you're in the middle of, with +1, comes straight after the totals. A layout already
+    // saved is the library's own and is never changed by this
     shared: {
         blocks: [
             { k: "summary", w: 12 },
             { k: "favs", w: 8, rows: 3 },
-            { k: "health", w: 4 },
+            { k: "quicklog", w: 4 },
             { k: "chars", w: 8, rows: 2 },
-            { k: "genres", w: 4 },
+            { k: "health", w: 4 },
             { k: "lists", w: 8 },
             { k: "nextup", w: 4 },
+            { k: "genres", w: 4 },
         ],
     },
 };

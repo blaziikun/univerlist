@@ -121,6 +121,10 @@ html[data-motion="off"] *,html[data-motion="off"] *::before,html[data-motion="of
     .item7 .ibody{scroll-margin-top:48px}
     .item7 .iside > :not(.icover),.item7 .imain > :not(.ihead){grid-column:1 / -1;min-width:0}
     .item7 .iside > :not(.icover){order:2}
+    /* in progress: where you are and +1, straight under the title, before status and score */
+    .item7 .iside > .iquick{order:1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .item7 .iquick .ilab{margin:0;font-family:var(--f-mono)}
+    .item7 .iquick .btn{min-height:36px;min-width:44px}
     .item7 .itabs,.item7 .ibody,.item7 .imain > .err{order:3}
     .item7 .iside > .facts,.item7 .iside > .imore{order:4}
     .item7 .irow{display:flex;flex-wrap:wrap;gap:6px}

@@ -5,6 +5,7 @@
 
 import { $, curMode, esc, items, MEDIA, meta, shelvesOf, ui } from "./core";
 import type { Item, Modal } from "./model";
+import { addressSync } from "./address";
 
 let lastFocus: Element | null = null;
 // While a dialog is open, everything else on the page is inert: Tab, a screen reader and a click can't reach the page
@@ -51,6 +52,7 @@ export function closeModal() {
     $("#overlay")!.innerHTML = "";
     syncInert();
     if (lastFocus instanceof HTMLElement && document.body.contains(lastFocus)) lastFocus.focus();
+    addressSync();
 }
 export function overlayTyping(): boolean {
     const a = document.activeElement;
@@ -85,6 +87,7 @@ export function renderOverlay(focus?: boolean) {
     const md = ov.querySelector(".modal")!;
     if (!focus) md.scrollTop = st;
     if (focus) focusDialog();
+    if (m.kind === "item") addressSync();
     else if (active) {
         const a = document.getElementById(active);
         if (a && a !== document.activeElement) a.focus({ preventScroll: true });

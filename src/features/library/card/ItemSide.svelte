@@ -19,6 +19,7 @@
     import { moveToMode } from "../../core/types";
     import { stageOn } from "../../extensions/builtins";
     import { readable } from "../../watch-read/read";
+    import { progText } from "../../core/views";
     import { boxAttr, GAME_CASE } from "../tiles/tiles";
     import Cover from "../tiles/Cover.svelte";
     import { criteriaFor, itemFacts, ownWord } from "../item";
@@ -77,6 +78,7 @@
 
 <aside class="iside">
     <button class="icover{box.cls}" data-act="item-tab" data-k="art" title="Artwork" style={box.st} onclick={() => onTab("art")}><Cover {b} /></button>
+    {#if (b.status === "active" || b.status === "redo") && b.medium !== "film"}<div class="ibox iquick"><span class="ilab">{progText(b, true)}</span><div class="irow">{#each MEDIA[b.medium].steps as n}<button class="btn sm" data-act="log-add" data-id={b.id} data-k={n}>+{n}</button>{/each}<button class="btn sm ghost" data-act="finish" data-id={b.id}>{words.done}</button></div></div>{/if}
     <div class="ibox"><label class="ilab" for="it-status">Status</label>{@render sel("it-status", STATUS.map((k): [string, string] => [k, words[k]]), b.status, v => isStatus(v) && setStatus(b.id, v))}
         {#if b.status === "done"}<button class="btn sm ghost wide" data-act="reread">{verbOf(b.medium)[1]}</button>{:else if !["active", "redo"].includes(b.status)}<button class="btn sm gold wide" data-act="start" data-id={b.id}>{verbOf(b.medium)[0]}</button>{/if}</div>
     <div class="ibox"><span class="ilab">Your score {#if b.rating}<b class="bigscore">{fmtScore(b.rating, scaleOf(b))}</b>{/if}</span><ScoreWidget {b} pick={n => patch(b.id, { rating: n, critAvg: undefined }, n ? "Score" : "Clear score")} typed={n => patch(b.id, { rating: n }, "Score")} /><label class="ctl iscale">Scale for this one {@render sel("it-scale", [["", "Your usual (" + usual + ")"], ...SCALES], b.scale || "", v => patch(b.id, { scale: v || undefined }, "Score scale"))}</label>{#if crit.scored.length}<div class="critsum">{#each crit.scored as k}<span><small>{k}</small><i style="--w:{(crit.v[k] || 0) * 10}%"></i><b>{fmtScore(crit.v[k])}</b></span>{/each}</div>{/if}<button class="linkbtn" data-act="crit-open" onclick={() => store.dialog({ critOpen: !m.critOpen })}>{m.critOpen ? "Hide the detail" : "Rate in detail"}</button>{#if m.critOpen}<div class="crit">{#each crit.C as k}<div class="critrow"><span class="cl">{k}</span><ScoreWidget {b} act="crit" crit={k} value={crit.v[k] || 0} pick={n => critScore(k, n)} typed={n => critScore(k, n)} /></div>{/each}

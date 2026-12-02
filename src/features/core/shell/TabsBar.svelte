@@ -52,9 +52,22 @@
         setTabDrag(null);
         mark = null;
     }
+    // on a narrow screen the row scrolls: the open tab is brought into view, and the faded edge shows there's more
+    let row = $state<HTMLElement | null>(null),
+        more = $state(false);
+    const fit = () => {
+        if (row) more = row.scrollWidth - row.clientWidth - row.scrollLeft > 4;
+    };
+    $effect(() => {
+        const on = tabs.find(t => t.on)?.k;
+        if (!row || !on) return;
+        row.querySelector<HTMLElement>(`[data-k="${on}"]`)?.scrollIntoView({ block: "nearest", inline: "nearest" });
+        fit();
+    });
     const cls = (k: string) => (mark && mark.k === k ? (mark.after ? "tabins-a" : "tabins-b") : undefined);
 </script>
 
 <svelte:document ondragstart={start} ondragover={over} ondrop={drop} ondragend={end} />
 
-<nav class="tabs ptabs" aria-label="Tabs"><div class="ptabs-in"><div class="ptabs-list" role="tablist">{#each tabs as t (t.k)}<button role="tab" aria-selected={t.on} data-act="tab" data-k={t.k} draggable="true" class={cls(t.k)}>{t.name}</button>{/each}</div><button class="tabedit" data-act="tab-edit" {title} aria-label="Edit tabs">⋯</button></div></nav>
+<svelte:window onresize={fit} />
+<nav class="tabs ptabs" aria-label="Tabs"><div class="ptabs-in{more ? ' more' : ''}" bind:this={row} onscroll={fit}><div class="ptabs-list" role="tablist">{#each tabs as t (t.k)}<button role="tab" aria-selected={t.on} data-act="tab" data-k={t.k} draggable="true" class={cls(t.k)}>{t.name}</button>{/each}</div><button class="tabedit" data-act="tab-edit" {title} aria-label="Edit tabs">⋯</button></div></nav>

@@ -60,8 +60,8 @@ const has = (d: Device, t: string) => d.ev(t => [...__ulTest.items.values()].som
         await PH.p.screenshot({ path: ENV.OUT + "/acct-join.png" });
     }
     ok(
-        'the phone opens straight to "Sign in here" (no welcome screen, nothing to type)',
-        !(await PH.p.$("#wl-name")) && !(await PH.ev(() => location.hash))
+        'the phone opens straight to "Sign in here" (no welcome screen, nothing to type, the secret gone from the address)',
+        !(await PH.p.$("#wl-name")) && !(await PH.ev(() => /link=/.test(location.hash)))
     );
     await PH.p.click('.acct button:has-text("Sign in here")');
     await PH.p

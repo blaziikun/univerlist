@@ -5,7 +5,8 @@
       once you've picked a result (or chosen to enter it yourself), and the item card's Edit details shows it for the
       entry. The boxes are the caller's (bind:boxes, made by boxesOf in fields.ts), kept as typed; readFields() reads
       them back. Picking another medium shows its own boxes (volumes, runtime, hours to beat) and keeps the rest.
-      p: the prefix of the boxes' ids (a- in Add, e- in Edit details), which the tests and labels use.
+      p: the prefix of the boxes' ids (a- in Add, e- in Edit details), which the tests and labels use. The first row is
+      what an entry needs; the rest folds under More details, open when any of it is already filled in.
     ─────────────────────────────────────────────────────────────────
 -->
 
@@ -34,6 +35,12 @@
         return kindsOf(med);
     });
     const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+    // whether the folded fields hold anything yet (Edit details, or a result that filled them): then they start open.
+    // Taken once, so typing in them never folds them away
+    const filled = (v: string | undefined) => !!v && v.trim() !== "";
+    const more = (["genres", "franchise", "chrono", "subject", "series", "seriesNo", "about", "why", "cw"] as const).some(k =>
+        filled(boxes[k])
+    );
 </script>
 
 {#snippet choose(id: string, opts: [string, string][], key: keyof Boxes, first?: [string, string])}
@@ -51,15 +58,21 @@
     {#if S.total}<div class="field"><label for="{p}total">{med === "game" ? "Hours to beat" : cap(M.unit[1])}</label><input id="{p}total" inputmode="numeric" bind:value={boxes.total}></div>{/if}
     {#if S.runtime}<div class="field"><label for="{p}runtime">{med === "film" ? "Runtime (min)" : "Minutes per episode"}</label><input id="{p}runtime" inputmode="numeric" bind:value={boxes.runtime}></div>{/if}
     {#if S.vols}<div class="field"><label for="{p}vols">Volumes</label><input id="{p}vols" inputmode="numeric" bind:value={boxes.vols}></div>{/if}
+    {#if S.book}<div class="field"><label for="{p}format">Length</label>{@render choose("format", FORMATS.map((k): [string, string] => [k, k]), "format", ["", "Unknown"])}</div>{/if}
+</div>
+<!-- the rest, one level down: open when any of it is already filled in -->
+<details class="morefields" open={more}><summary>More details <span class="hint">ownership, genres, series, story order, notes</span></summary>
+<div class="fields">
     <div class="field"><label for="{p}copy">Ownership</label>{@render choose("copy", COPY.map(([k]): [string, string] => [k, ownWord({ medium: med }, k)]), "copy")}</div>
     <div class="field"><label for="{p}genres">Genres</label><input id="{p}genres" bind:value={boxes.genres} placeholder="Comma separated"></div>
     <div class="field"><label for="{p}franchise">Franchise</label><input id="{p}franchise" bind:value={boxes.franchise}></div>
     <div class="field"><label for="{p}chrono">Place in the story</label><input id="{p}chrono" inputmode="decimal" bind:value={boxes.chrono} placeholder="for story order (1, 2, 2.5…)"></div>
     {#if S.book}<div class="field"><label for="{p}subject">Subject</label><input id="{p}subject" list="subj-list" bind:value={boxes.subject} placeholder="For academic and non-fiction"><datalist id="subj-list">{#each known.subjects as s}<option value={s}></option>{/each}</datalist></div>
-        <div class="field"><label for="{p}format">Length</label>{@render choose("format", FORMATS.map((k): [string, string] => [k, k]), "format", ["", "Unknown"])}</div>{/if}
+{/if}
     {#if S.series}<div class="field"><label for="{p}series">Series</label><input id="{p}series" list="series-l" bind:value={boxes.series} placeholder="e.g. The Stormlight Archive"><datalist id="series-l">{#each known.series as x}<option value={x}></option>{/each}</datalist></div>
         <div class="field"><label for="{p}seriesNo">Number in series</label><input id="{p}seriesNo" inputmode="decimal" bind:value={boxes.seriesNo} placeholder="1"></div>{/if}
     <div class="field full"><label for="{p}about">What it is</label><textarea id="{p}about" bind:value={boxes.about}></textarea></div>
     <div class="field full"><label for="{p}why">Why it's for you</label><textarea id="{p}why" bind:value={boxes.why}></textarea></div>
     <div class="field full"><label for="{p}cw">Content note</label><input id="{p}cw" bind:value={boxes.cw}></div>
 </div>
+</details>

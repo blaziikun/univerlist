@@ -281,8 +281,21 @@ export function initKeys() {
         },
         true
     );
+    // a long press on a touch screen opens the item menu too (iOS sends no contextmenu for it): where it started, and when
+    // it last opened one
+    let press: { t: ReturnType<typeof setTimeout>; x: number; y: number } | null = null,
+        swallow = 0;
+    const lift = () => {
+        if (press) clearTimeout(press.t);
+        press = null;
+    };
     document.addEventListener("contextmenu", e => {
         if (e.shiftKey || closestTo(e, "input, textarea")) return;
+        // Android sends one for a long press too: the menu is already open (below)
+        if (Date.now() - swallow < 700 && closestTo(e, '[data-act="open"][data-id]')) {
+            e.preventDefault();
+            return;
+        }
         const at = (sel: string) => closestTo(e, sel),
             X = e.clientX,
             Y = e.clientY;
@@ -334,6 +347,50 @@ export function initKeys() {
         e => {
             const el = $("#ctx");
             if (el && !el.hidden && !closestTo(e, "#ctx")) closeCtx();
+        },
+        true
+    );
+    // ── a long press on a touch screen: the same menu a right-click opens (listeners below) ──
+    document.addEventListener(
+        "pointerdown",
+        e => {
+            if (e.pointerType !== "touch") return;
+            const t = closestTo<HTMLElement>(e, '[data-act="open"][data-id], [data-act="watch-item"][data-id]');
+            if (!t || t.closest("#overlay .item7 .iside")) return;
+            lift();
+            const id = t.dataset.id || "",
+                x = e.clientX,
+                y = e.clientY;
+            press = {
+                x,
+                y,
+                t: setTimeout(() => {
+                    press = null;
+                    swallow = Date.now();
+                    navigator.vibrate?.(8);
+                    openCtx(id, x, y);
+                }, 480),
+            };
+        },
+        { passive: true }
+    );
+    document.addEventListener(
+        "pointermove",
+        e => {
+            if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10) lift();
+        },
+        { passive: true }
+    );
+    for (const ev of ["pointerup", "pointercancel", "scroll"]) addEventListener(ev, lift, { passive: true });
+    // the finger lifting after the menu opened is not a tap on the cover under it
+    document.addEventListener(
+        "click",
+        e => {
+            if (Date.now() - swallow < 700) {
+                e.preventDefault();
+                e.stopPropagation();
+                swallow = 0;
+            }
         },
         true
     );

@@ -20,7 +20,7 @@ import Moved from "./features/update/Moved.svelte";
 import { atOldAddress, movedCheck } from "./features/update/moved";
 import { startAuto, state as syncState } from "./features/account/sync";
 import { takeLink } from "./features/account/account-state.svelte";
-import { nudgeToSync } from "./features/account/nudge";
+import { nudgeToBackup, nudgeToSync } from "./features/account/nudge";
 import { DONATE_URL, items, markDirty, meta, safeUrl, ui } from "./features/core/core";
 import { renderMain, useSveltePages, useSvelteShell } from "./features/core/shell";
 import TopBar from "./features/core/shell/TopBar.svelte";
@@ -124,5 +124,8 @@ if (atOldAddress()) {
 // opened by Pathagoras to sync its books with this library (features/bridge/pathagoras.ts): asks before anything changes
 startPathagorasBridge();
 // not signed in yet, on the website, with a few things added: once, suggest putting the library on their phone too
-if (location.protocol.startsWith("http") && !syncState().on) nudgeToSync();
+if (location.protocol.startsWith("http") && !syncState().on) {
+    nudgeToSync();
+    nudgeToBackup();
+}
 if (location.protocol.startsWith("http") && syncState().on && builtinOn("account")) startAuto();

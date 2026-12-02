@@ -103,7 +103,7 @@ import { ok, evaluator } from "./helpers.ts";
     }));
     ok(
         "Back: straight to the search, no show page in between",
-        !back.player && back.view === "home" && !back.show && back.hash === "",
+        !back.player && back.view === "home" && !back.show && back.hash === "#/watch",
         JSON.stringify(back)
     );
     ok(
@@ -127,7 +127,7 @@ import { ok, evaluator } from "./helpers.ts";
                 !document.querySelector("#cinema") &&
                 __ulTest.W.view === "home" &&
                 document.querySelector<HTMLInputElement>("#wq")!.value === "Frie" &&
-                !location.hash
+                location.hash === "#/watch"
         )
     );
     await p.goForward();
@@ -186,7 +186,7 @@ import { ok, evaluator } from "./helpers.ts";
                 !document.querySelector("#cinema") &&
                 document.querySelector<HTMLInputElement>("#wq")!.value === "Frie" &&
                 (__ulTest.W.results || []).some(r => /^Frieren: Beyond/.test(r.title)) &&
-                !location.hash
+                location.hash === "#/watch"
         ),
         await ev(() =>
             JSON.stringify({

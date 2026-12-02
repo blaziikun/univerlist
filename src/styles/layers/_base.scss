@@ -245,6 +245,13 @@ td .check{position:static;display:none;border-color:var(--line2);background:tran
 .err{font-size:12.5px;color:var(--warn)}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.morefields{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.morefields > summary{cursor:pointer;font-size:13px;color:var(--muted);list-style:none;display:flex;gap:8px;align-items:baseline;padding:4px 0}
+.morefields > summary::-webkit-details-marker{display:none}
+.morefields > summary::before{content:"+";font-family:var(--f-mono);width:12px}
+.morefields[open] > summary::before{content:"−"}
+.morefields > summary:hover{color:var(--text)}
+.morefields[open] > .fields{margin-top:10px}
 .field{display:flex;flex-direction:column;gap:4px;min-width:0}
 .field.full{grid-column:1/-1}
 .field label{font-family:var(--f-mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
