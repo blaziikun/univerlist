@@ -1730,9 +1730,16 @@ export const dirty = new Set<string>();
 let metaDirty = false,
     saveTimer: ReturnType<typeof setTimeout> | null = null,
     saveFailures = 0; // saves in a row that failed (flushSave)
-export function markDirty(id?: string) {
-    if (id) dirty.add(id);
-    else metaDirty = true;
+// What background work (a cover found, a source's id) changed quietly since the last save, per item, and which items
+// changed any other way. A tab that's behind writes only those quiet fields onto what's on disk, so a newer change made
+// in another tab (a status, a rating, a delete) isn't put back over by this tab's older copy of the whole item.
+const quiet = new Map<string, Partial<Item>>(),
+    loud = new Set<string>();
+export function markDirty(id?: string, quietly = false) {
+    if (id) {
+        dirty.add(id);
+        if (!quietly) loud.add(id);
+    } else metaDirty = true;
     ITEMS_VER++;
     stateChanged(id ? "items" : "meta");
     scheduleSave();
@@ -1771,6 +1778,10 @@ export async function flushSave() {
     saveTimer = null;
     const ids = [...dirty];
     dirty.clear();
+    const patches = new Map(quiet),
+        louds = new Set(loud);
+    quiet.clear();
+    loud.clear();
     const doMeta = metaDirty || ids.length;
     metaDirty = false;
     meta.savedAt = nowISO();
@@ -1784,6 +1795,15 @@ export async function flushSave() {
                         // leaves a private entry as it is on disk rather than take it out of one place without putting it
                         // in the other: nothing is lost, and the change waits for the newer tab's to come in
                         if (behind && vault.ids.has(id)) continue;
+                        const patch = patches.get(id);
+                        if (behind && patch && !louds.has(id)) {
+                            // only what background work changed, onto the newer copy on disk; gone from disk stays gone
+                            const got = s.get(id);
+                            got.onsuccess = () => {
+                                if (got.result) s.put({ ...got.result, ...patch }, id);
+                            };
+                            continue;
+                        }
                         const b = items.get(id);
                         if (b && !vault.ids.has(id)) s.put(b, id);
                         else s.delete(id);
@@ -1803,6 +1823,8 @@ export async function flushSave() {
         // nothing is lost from memory: what didn't save goes back in the queue, and it tries again, less often each time
         // (a full disk, a database the browser closed), until a save works
         for (const id of ids) dirty.add(id);
+        for (const id of louds) loud.add(id);
+        for (const [id, patch] of patches) quiet.set(id, { ...patch, ...quiet.get(id) });
         if (doMeta) metaDirty = true;
         saveFailures++;
         if (saveFailures === 1)
@@ -2207,7 +2229,8 @@ export function quietPatch(id: string, p: Partial<Item>) {
     const b = items.get(id);
     if (!b) return;
     items.set(id, { ...b, ...p });
-    markDirty(id);
+    quiet.set(id, { ...quiet.get(id), ...p });
+    markDirty(id, true);
 }
 export const anonId = () => "x-" + crypto.getRandomValues(new Uint32Array(2)).join("").slice(0, 14);
 export function newId(title: string, medium?: string) {

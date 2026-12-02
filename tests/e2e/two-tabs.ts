@@ -1,5 +1,5 @@
 // The app open in two tabs: the older tab never writes its copy of your settings over what the newer one saved, offers
-// to bring the changes in, and still saves single items.
+// to bring the changes in, and still saves single items; what background work finds there goes onto the newer copy.
 import ENV from "./env.ts";
 import { chromium } from "playwright";
 import { setup } from "./mocks.ts";
@@ -52,6 +52,42 @@ import { ok } from "./helpers.ts";
     );
     ok("…and doesn't write its older settings over the newer ones", st.name === "From B", JSON.stringify(st));
     ok("…while what it added is still kept", st.item, JSON.stringify(st));
+
+    // background work in an older tab (a cover or an id found) after a newer tab changed the same items: only what it
+    // found is written, onto the newer copy on disk, and an item deleted in the newer tab stays deleted
+    const ids = await C.evaluate(async () => {
+        const kept = __ulTest.addItem({ medium: "book", title: "Status from the newer tab", status: "want" });
+        const gone = __ulTest.addItem({ medium: "book", title: "Deleted in the newer tab", status: "want" });
+        await __ulTest.flushSave();
+        return { kept, gone };
+    });
+    // the newer tab's own background lookups for the two settle first
+    await C.waitForTimeout(2000);
+    await C.evaluate(() => __ulTest.flushSave());
+    const older = await open();
+    await C.evaluate(async i => {
+        __ulTest.patch(i.kept, { status: "done" });
+        __ulTest.change("Delete", i.gone, () => null);
+        await __ulTest.flushSave();
+    }, ids);
+    await older.evaluate(async i => {
+        __ulTest.quietPatch(i.kept, { ext: { ...__ulTest.items.get(i.kept)?.ext, wikidata: "Q42" } });
+        __ulTest.quietPatch(i.gone, { ext: { wikidata: "Q43" } });
+        await __ulTest.flushSave();
+    }, ids);
+    const after = await (await open()).evaluate(
+        i => ({
+            status: __ulTest.items.get(i.kept)?.status,
+            wikidata: __ulTest.items.get(i.kept)?.ext?.wikidata,
+            gone: !__ulTest.items.has(i.gone),
+        }),
+        ids
+    );
+    ok(
+        "an older tab's background find keeps the newer tab's change: status kept, its id added, the deleted item gone",
+        after.status === "done" && after.wikidata === "Q42" && after.gone,
+        JSON.stringify(after)
+    );
 
     ok("no page errors", !errs.length, errs.slice(0, 3).join(" | "));
     await b.close();
