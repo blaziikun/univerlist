@@ -14,7 +14,7 @@
 .app.side-open[data-side="left"]{grid-template-columns:var(--side-w) minmax(0,1fr);grid-template-areas:"side main"}
 .app.side-open[data-side="right"]{grid-template-columns:minmax(0,1fr) var(--side-w);grid-template-areas:"main side"}
 #top{position:fixed;top:0;left:0;right:0;z-index:50}
-.top{height:var(--top-h);background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 72%,transparent),color-mix(in srgb,var(--bg) 38%,transparent));backdrop-filter:blur(14px) saturate(1.35);-webkit-backdrop-filter:blur(14px) saturate(1.35);border-bottom:1px solid color-mix(in srgb,var(--text) 7%,transparent);gap:8px;padding:0 18px}
+.top{height:var(--top-h);background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 72%,transparent),color-mix(in srgb,var(--bg) 38%,transparent));-webkit-backdrop-filter:blur(14px) saturate(1.35);backdrop-filter:blur(14px) saturate(1.35);border-bottom:1px solid color-mix(in srgb,var(--text) 7%,transparent);gap:8px;padding:0 18px}
 .top .icon-btn{background:color-mix(in srgb,var(--panel) 45%,transparent);border-color:color-mix(in srgb,var(--text) 12%,transparent)}
 .top .btn.gold{padding:6px 14px}
 html[data-private="1"] .top{box-shadow:inset 0 -2px 0 var(--hi)}
@@ -42,7 +42,7 @@ main.main,.app.side-open main.main{padding:calc(var(--top-h) + 22px) 32px 90px}
 /* sidebar: hidden, peeks at the screen edge, or pinned */
 .app aside.side{display:none;top:var(--top-h);height:calc(100vh - var(--top-h));padding:10px 0 40px;background:color-mix(in srgb,var(--panel) 92%,transparent)}
 .app.side-open aside.side{display:block;position:sticky}
-.app.side-peek:not(.side-open) aside.side{display:block;position:fixed;top:var(--top-h);bottom:0;height:auto;width:var(--side-w);z-index:45;box-shadow:var(--shadow);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);animation:slidein .14s ease-out}
+.app.side-peek:not(.side-open) aside.side{display:block;position:fixed;top:var(--top-h);bottom:0;height:auto;width:var(--side-w);z-index:45;box-shadow:var(--shadow);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);animation:slidein .14s ease-out}
 .app.side-peek[data-side="left"]:not(.side-open) aside.side{left:0}
 .app.side-peek[data-side="right"]:not(.side-open) aside.side{right:0;left:auto}
 @keyframes slidein{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
@@ -63,7 +63,7 @@ main.main,.app.side-open main.main{padding:calc(var(--top-h) + 22px) 32px 90px}
 .prof .pname h2{color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.6);font-size:var(--fs-title)}
 .prof .pname .eyebrow{color:rgba(255,255,255,.78);text-shadow:0 1px 6px rgba(0,0,0,.6)}
 .pedit{background:rgba(0,0,0,.35);border-color:rgba(255,255,255,.2);color:#fff;backdrop-filter:blur(6px)}
-.ptabs{position:sticky;top:var(--top-h);z-index:30;margin:0;padding:0 32px 0 184px;background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);border-top:0}
+.ptabs{position:sticky;top:var(--top-h);z-index:30;margin:0;padding:0 32px 0 184px;background:color-mix(in srgb,var(--panel) 88%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);border-top:0}
 .ptabs-in{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
 .ptabs button{padding:13px 14px}
 .dash{display:grid;grid-template-columns:repeat(12,minmax(0,1fr))}

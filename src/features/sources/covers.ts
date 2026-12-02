@@ -115,22 +115,24 @@ export async function cacheAndColour(id: string, signal?: AbortSignal) {
     const b = items.get(id);
     if (!b) return;
     const url = b.cover;
-    let blob: Blob | null = null;
-    if (b.coverData) {
-        try {
-            blob = await (await fetch(b.coverData)).blob();
-        } catch (_) {}
-    } else if (url && !coverCache.urls.has(url)) blob = await coverCache.fetch(url, signal);
-    const kept = url ? coverCache.urls.get(url) : undefined;
-    if (!blob && kept && !b.coverColor && !b.color) {
-        try {
-            blob = await (await fetch(kept)).blob();
-        } catch (_) {}
-    }
-    if (blob && !b.coverColor && !b.color) {
-        const col = await dominantColor(blob);
-        quietPatch(id, { coverColor: col || "none" });
-    }
+    let pic: Blob | HTMLImageElement | null = null;
+    if (!b.coverData && url && !coverCache.urls.has(url)) pic = await coverCache.fetch(url, signal);
+    if (b.coverColor || b.color) return;
+    // a picture already kept (your own, or a cover saved earlier) is opened as a picture, never fetched: the site's
+    // own rules (public/_headers) let a page show what it holds, not request it
+    const held = b.coverData || (url ? coverCache.urls.get(url) : undefined);
+    if (!pic && held) pic = await heldPicture(held);
+    if (pic) quietPatch(id, { coverColor: (await dominantColor(pic)) || "none" });
+}
+/** a picture this browser already holds (a data: or blob: address), loaded; null if it isn't one or won't open */
+function heldPicture(src: string): Promise<HTMLImageElement | null> {
+    if (!/^(data:image\/|blob:)/.test(src)) return Promise.resolve(null);
+    return new Promise(res => {
+        const img = new Image();
+        img.onload = () => res(img);
+        img.onerror = () => res(null);
+        img.src = src;
+    });
 }
 /** a line of news over Settings › Data: its symbol, what it says, how far along (a bar, as a percentage), and its button */
 export interface WorkBanner {

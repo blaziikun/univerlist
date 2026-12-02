@@ -232,14 +232,17 @@ export async function archiveGames(q: string, signal?: AbortSignal): Promise<Can
         });
 }
 
-/** an iTunes search, as Apple answered it. Apple's search answers browsers inconsistently, so if a normal request is
- * refused it's asked again the old way (JSONP) */
+/** an iTunes search, as Apple answered it. Apple's search answers browsers inconsistently, so in the one-file build a
+ * request that's refused is asked again the old way (JSONP) */
 export async function itunesJSON(params: Record<string, string>, signal?: AbortSignal): Promise<unknown> {
     const url = "https://itunes.apple.com/search?" + new URLSearchParams(params);
     try {
         return await getJSON(url, signal, { timeout: 8000 });
     } catch (e) {
         if (aborted(e)) throw e;
+        // the hosted site runs only its own scripts (public/_headers), so the old way exists only for the one-file
+        // build opened from disk
+        if (location.protocol !== "file:") throw e;
     }
     return new Promise((res, rej) => {
         const cb = "itcb" + Math.random().toString(36).slice(2),

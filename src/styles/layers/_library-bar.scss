@@ -17,10 +17,10 @@
 #side .popbody .ctl{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:2px 0}
 
 // ── spotlight search: centred, the page dims behind it ──
-body.gs-on::after{content:"";position:fixed;inset:0;z-index:79;background:color-mix(in srgb,#000 55%,transparent);backdrop-filter:blur(6px) saturate(.9);-webkit-backdrop-filter:blur(6px) saturate(.9);animation:gsdim .22s var(--ease)}
+body.gs-on::after{content:"";position:fixed;inset:0;z-index:79;background:color-mix(in srgb,#000 55%,transparent);-webkit-backdrop-filter:blur(6px) saturate(.9);backdrop-filter:blur(6px) saturate(.9);animation:gsdim .22s var(--ease)}
 @keyframes gsdim{from{opacity:0}to{opacity:1}}
 .searchwrap{left:50%!important;right:auto!important;top:max(9vh,64px)!important;transform:translateX(-50%);width:min(1120px,calc(100vw - 32px))!important;border-radius:18px!important;
-    box-shadow:0 40px 120px -30px rgba(0,0,0,.85),0 0 0 1px color-mix(in srgb,var(--text) 6%,transparent)!important;animation:gsin .26s var(--ease-out)!important;background:color-mix(in srgb,var(--panel) 94%,transparent)!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+    box-shadow:0 40px 120px -30px rgba(0,0,0,.85),0 0 0 1px color-mix(in srgb,var(--text) 6%,transparent)!important;animation:gsin .26s var(--ease-out)!important;background:color-mix(in srgb,var(--panel) 94%,transparent)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 @keyframes gsin{from{opacity:0;transform:translate(-50%,-10px) scale(.985)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
 .searchwrap.open{max-height:min(78vh,820px)!important}
 .searchwrap .gsbox{height:62px!important;padding:0 14px 0 20px!important}
@@ -54,7 +54,7 @@ body.gs-on::after{content:"";position:fixed;inset:0;z-index:79;background:color-
     .lb-right{flex:1 1 100%;flex-wrap:wrap}.lb-right .lbsel{flex:1 1 40%;min-width:0}.lb-right .lbsel .sel{flex:1;min-width:0;width:100%}
 }
 /* the score sits on the cover, quietly, in every cover view */
-.v-grid .card .sctag,.v-cover .fo .sctag{opacity:.82;transform:none;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-weight:500}
+.v-grid .card .sctag,.v-cover .fo .sctag{opacity:.82;transform:none;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-weight:500}
 .v-grid .card:hover .sctag,.v-cover .fo:hover .sctag{opacity:1}
 /* filter: flatter, less rounded, basic and advanced */
 .filtpanel{border-radius:calc(var(--r-sm) + 2px)}
@@ -362,7 +362,7 @@ body:has(#cinema.cin) .toast{z-index:140}
 
 .lcov{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:var(--gap)}
 
-.iscale{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted);margin:6px 0}.iscale .sel{font-size:12px;padding:2px 6px}
+.iscale{display:flex;flex-direction:column;gap:4px;align-items:stretch;font-size:12px;color:var(--muted);margin:6px 0}.iscale .sel{font-size:12px;padding:2px 6px;width:100%}
 .gssub{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:8px 6px 2px;padding-top:6px;border-top:1px solid var(--line)}
 .gssub:first-of-type{border-top:0;padding-top:0}
 .gsg + .gssub{border-top:0;padding-top:0}

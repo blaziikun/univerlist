@@ -47,7 +47,10 @@
 8. **Rate limits:** `/api` takes at most 60 requests a minute from one address, and new lookups on the keys you lend
    at most 30 a minute per address and 180 a minute in total (`ratelimits` in `wrangler.jsonc`; free). Repeat lookups
    come from Cloudflare's cache for a day.
-9. Then the settings below.
+9. **A library every new visitor starts from (optional):** put one of your exports in `public/` as
+   `profile-export.zip` (never commit it: `*.zip` is ignored). A browser with no library loads it on its first
+   visit. With none there, the build writes an empty file of that name, which tells the app there's nothing to load.
+10. Then the settings below.
 
 ---
 

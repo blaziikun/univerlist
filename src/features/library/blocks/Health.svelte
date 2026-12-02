@@ -13,10 +13,10 @@
 
     const H = $derived(healthOf(c.M));
     const rows = $derived([
-        [H.dupes, "possible duplicates", "health-dupes"],
-        [H.noCover, "without a cover", "health-covers"],
-        [H.unscored, "finished but not scored", "health-unscored"],
-        [H.stale, "in progress, untouched for 2 months", "health-stale"],
+        [H.dupes, H.dupes ? "possible duplicates" : "no possible duplicates", "health-dupes"],
+        [H.noCover, H.noCover ? "without a cover" : "nothing without a cover", "health-covers"],
+        [H.unscored, H.unscored ? "finished but not scored" : "nothing finished but not scored", "health-unscored"],
+        [H.stale, H.stale ? "in progress, untouched for 2 months" : "nothing in progress left for 2 months", "health-stale"],
         ...(H.hidden ? [[H.hidden, "hidden", "hidden-view"] as const] : []),
     ] as const);
 </script>

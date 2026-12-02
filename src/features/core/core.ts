@@ -2240,10 +2240,22 @@ export function newId(title: string, medium?: string) {
     while (items.has(id)) id = base + "-" + i++;
     return id;
 }
+/** a score that arrives now is already out of 10: only a stored Reading Room book (out of 5) is doubled, once, by
+ * migrateItem(). Everything that adds an entry spreads this in, so a new book's score is never doubled */
+export const NEW_SCORE = { ratingV3: true } as const;
 export function addItem(data: ItemDraft, label?: string): string {
     const id = newId(data.title, data.medium);
     change(label || "Add " + data.title, id, () =>
-        migrateItem({ status: "want", copy: "none", rating: 0, notes: "", addedAt: nowISO(), source: "you", ...data })
+        migrateItem({
+            status: "want",
+            copy: "none",
+            rating: 0,
+            notes: "",
+            addedAt: nowISO(),
+            source: "you",
+            ...data,
+            ...NEW_SCORE,
+        })
     );
     if (data.medium === "anime" && !data.partOf && typeof queueSeasonCombine === "function") queueSeasonCombine(id);
     for (const f of itemAddedHooks) f(id, data);
@@ -2366,9 +2378,9 @@ export const coverCache = {
         return blob;
     },
 };
-export async function dominantColor(blob: Blob): Promise<string | null> {
+export async function dominantColor(pic: Blob | HTMLImageElement): Promise<string | null> {
     try {
-        const bmp = await createImageBitmap(blob);
+        const bmp = await createImageBitmap(pic);
         const c = document.createElement("canvas");
         c.width = 24;
         c.height = 36;

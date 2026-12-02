@@ -233,6 +233,8 @@ export const COMP: Record<string, string> = {
     full: "100%",
     endless: "Endless",
 };
+/** the games among a mode's things: Playing counts hours, so nothing else belongs on it */
+export const gamesOf = (M: Entry[]) => M.filter(b => b.medium === "game");
 /** what a game's card says: where you play it and how far you mean to go, and how far you've got */
 export function gameLook(b: Entry) {
     const c = gameCase(b);
@@ -242,8 +244,9 @@ export function gameLook(b: Entry) {
     };
 }
 /** the Playing page: what's in progress, the backlog in hours, the short ones and the platforms you play on */
-export function playingView(M: Entry[]) {
-    const back = M.filter(b => b.status === "want"),
+export function playingView(all: Entry[]) {
+    const M = gamesOf(all),
+        back = M.filter(b => b.status === "want"),
         plat: Record<string, number> = {};
     for (const b of M) {
         const p = b.platform || (b.platforms || [])[0];
@@ -424,7 +427,7 @@ export function wrappedLook() {
         n: Y.length,
         head: `${curMode().name} · ${yr}`,
         title: `${Y.length} ${STATUS_WORDS[groupWord()].done.toLowerCase()}`,
-        line: `${fmtHours(mins)} across ${days} day${days === 1 ? "" : "s"}${D.length ? `, and ${D.length} dropped` : ""}.${months[best] ? ` Your biggest month was ${new Date(yr, best, 1).toLocaleDateString("en-GB", { month: "long" })}.` : ""}`,
+        line: `${fmtHours(mins)} spent, on ${days} different day${days === 1 ? "" : "s"}${D.length ? `, and ${D.length} dropped` : ""}.${months[best] ? ` Your biggest month was ${new Date(yr, best, 1).toLocaleDateString("en-GB", { month: "long" })}.` : ""}`,
         top: top.map(b => ({ b, title: cleanTitle(titleOf(b)), score: fmtScore(b.rating, scaleOf(b)) })),
         months: months.map((n, i) => ({ n, h: Math.round((n / mx) * 100), l: "JFMAMJJASOND"[i] })),
         genres: Object.entries(g)

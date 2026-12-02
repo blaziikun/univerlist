@@ -755,7 +755,8 @@ export const folderSync: {
     },
 };
 /** a hosted copy (any static site): the first visit loads data/ and images/ from beside the app, then the service
- * worker keeps it offline */
+ * worker keeps it offline. A site with nothing to start from says so with an empty profile-export.zip (the build
+ * writes one: vite.config.ts), so a new visitor isn't sent looking for the older layouts as well */
 export async function loadHosted(): Promise<boolean> {
     if (!/^https?:/.test(location.protocol)) return false;
     try {
@@ -768,6 +769,7 @@ export async function loadHosted(): Promise<boolean> {
                 if (r.ok) {
                     const buf = await r.arrayBuffer(),
                         u8 = new Uint8Array(buf);
+                    if (!u8.length && n === "profile-export.zip") return false;
                     if (u8[0] === 0x50 && u8[1] === 0x4b) files = await unzip(buf);
                 }
             } catch (_) {}

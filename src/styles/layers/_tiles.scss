@@ -5,8 +5,8 @@
 
 :root{--padx:clamp(18px,3.2vw,44px)}
 /* top bar: clear over the banner, translucent in the mode's colours once you scroll */
-.top{height:var(--top-h);padding:0 var(--padx);gap:4px;background:linear-gradient(180deg,rgba(0,0,0,.42),rgba(0,0,0,0));border-bottom:1px solid transparent;backdrop-filter:none;-webkit-backdrop-filter:none;transition:background .25s,border-color .25s,backdrop-filter .25s}
-#top.scrolled .top,html[data-private="1"] #top .top{background:color-mix(in srgb,var(--bg) 62%,transparent);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-bottom-color:color-mix(in srgb,var(--text) 8%,transparent)}
+.top{height:var(--top-h);padding:0 var(--padx);gap:4px;background:linear-gradient(180deg,rgba(0,0,0,.42),rgba(0,0,0,0));border-bottom:1px solid transparent;-webkit-backdrop-filter:none;backdrop-filter:none;transition:background .25s,border-color .25s,backdrop-filter .25s}
+#top.scrolled .top,html[data-private="1"] #top .top{background:color-mix(in srgb,var(--bg) 62%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border-bottom-color:color-mix(in srgb,var(--text) 8%,transparent)}
 main.is-settings ~ * , .is-settings{}
 .top .brand .logo{font-size:19px;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.45)}
 #top.scrolled .brand .logo{color:var(--text);text-shadow:none}

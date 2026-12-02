@@ -49,6 +49,11 @@ const countBy = (A: Entry[], f: (b: Entry) => string | string[] | null | undefin
         .sort((a, b) => b[1] - a[1])
         .slice(0, n);
 };
+/** where each thing counts once (its type): what the top rows leave out becomes "Other", so the chart adds up to all */
+export const withOther = (rows: ChartRow[], all: number): ChartRow[] => {
+    const rest = all - rows.reduce((a, r) => a + r[1], 0);
+    return rest > 0 ? [...rows, ["Other", rest]] : rows;
+};
 /** a block that's a chart of rows: anything it shows can be drawn as bars, columns, a donut or a list */
 const dataBlock = (
     name: string,
@@ -111,7 +116,11 @@ export const STAT_BLOCKS: Record<string, BlockDef<StExtra>> = {
         "TV, films, novels, manhwa…",
         4,
         "donut",
-        c => countBy(c.A, b => b.kind || MEDIA[b.medium].name, c.n),
+        c =>
+            withOther(
+                countBy(c.A, b => b.kind || MEDIA[b.medium].name, c.n),
+                c.A.length
+            ),
         { n: 8 }
     ),
     decades: dataBlock("Release decades", "When the things you have came out", 6, "cols", c =>
@@ -188,6 +197,7 @@ export function statLook(c: StBlock) {
                 cols: months,
                 fmt: undefined,
                 unit: "",
+                empty: "Nothing finished in the last 12 months.",
             };
         }
         case "hours": {
@@ -220,6 +230,7 @@ export function statLook(c: StBlock) {
                 cols: weeks,
                 fmt: (v: number) => Math.round(v * 10) / 10,
                 unit: " h",
+                empty: "No sessions logged in the last 16 weeks. Log progress on anything and its time shows here.",
             };
         }
         case "heat":
@@ -281,7 +292,12 @@ export function initStatblocks() {
         n: 8,
         type: "donut",
         types: CHART_TYPES,
-        chart: c => ({ rows: countBy(c.M, b => b.kind || MEDIA[b.medium].name, c.n).map(([l, v]) => ({ l, v })) }),
+        chart: c => ({
+            rows: withOther(
+                countBy(c.M, b => b.kind || MEDIA[b.medium].name, c.n),
+                c.M.length
+            ).map(([l, v]) => ({ l, v })),
+        }),
     };
     BLOCKS.statuses = BLOCKS.statuses || {
         name: "By status",

@@ -29,6 +29,7 @@ import {
     markDirty,
     meta,
     migrateItem,
+    NEW_SCORE,
     modeById,
     newId,
     norm,
@@ -180,7 +181,7 @@ export function runImport(p: ImportPreview, { bookKind = "Novel" } = {}) {
                 return u;
             }
             newIds.push(id);
-            const obj: Record<string, unknown> = { ...x, source: p.kind };
+            const obj: Record<string, unknown> = { ...x, source: p.kind, ...NEW_SCORE };
             if (!obj.kind) obj.kind = obj.medium === "book" ? bookKind : "";
             for (const f of Object.keys(obj)) if (obj[f] == null || obj[f] === "") delete obj[f];
             return migrateItem(obj);

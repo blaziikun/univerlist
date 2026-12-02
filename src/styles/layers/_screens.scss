@@ -47,7 +47,7 @@
 .lb-scope{display:flex;align-items:center;min-width:0}
 .statuschips{margin-bottom:0}
 .libctl{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;padding:8px;border:1px solid var(--line);border-radius:calc(var(--r) + 2px);
-    background:color-mix(in srgb,var(--panel) 72%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+    background:color-mix(in srgb,var(--panel) 72%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .lb-left,.lb-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
 .lb-right{margin-left:auto}
 .lbsel{display:inline-flex;align-items:center;gap:0;border:1px solid var(--line2);border-radius:8px;background:var(--panel);overflow:hidden;font-size:12px;color:var(--muted);height:30px}

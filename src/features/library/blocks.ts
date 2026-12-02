@@ -23,7 +23,7 @@ import {
 } from "../core/core";
 import { coverSrc } from "../sources/covers";
 import { ago, crowd, dupGroups, visible } from "../core/views";
-import { hasAnimanga, type modeProfile, renderMain } from "../core/shell";
+import { hasAnimanga, type modeProfile, renderMain, tabFits } from "../core/shell";
 import { DEFAULT_STATS, STAT_BLOCKS } from "./statblocks";
 import type { BlockSpec, Entry, Mode } from "../core/model";
 import type { Fmt, Row } from "./blocks/charts";
@@ -172,7 +172,7 @@ export const BLOCKS: Record<string, BlockDef<OvExtra>> = {
     year: { name: "This year", d: "Month by month, and your best so far", w: 6 },
     seasonal: { name: "This season", d: "Anime airing this season (AniList)", w: 12, only: m => hasAnimanga(m) },
     diary: { name: "Diary", d: "What you watched, most recent first", w: 6 },
-    playing: { name: "Now playing", d: "Hours, platform and how far", w: 8 },
+    playing: { name: "Now playing", d: "Hours, platform and how far", w: 8, only: m => tabFits(m, "playing") },
     series: { name: "Series", d: "Series you're partway through", w: 6 },
     quote: { name: "A quote", d: "One of the lines you saved", w: 4 },
     discover: { name: "Insights", d: "How often you finish what you start, by genre", w: 6 },

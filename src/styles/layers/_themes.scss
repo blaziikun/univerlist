@@ -55,7 +55,7 @@ html[data-bg="neon"] body::before{background:linear-gradient(color-mix(in srgb,v
 .resizing,.resizing *{user-select:none!important;cursor:col-resize!important}
 main.main{grid-area:main;padding:22px 32px 90px}
 .app.side-open main.main{padding-left:28px}
-.top{height:var(--top-h);display:flex;align-items:center;gap:10px;padding:0 16px;background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);border-bottom:1px solid var(--line)}
+.top{height:var(--top-h);display:flex;align-items:center;gap:10px;padding:0 16px;background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);border-bottom:1px solid var(--line)}
 .brand{background:none;border:0;padding:0 6px 0 2px;display:flex;align-items:center;color:inherit;flex:0 0 auto}
 .brand .logo,.logo{padding:0;border:0;margin:0}
 .logo{font-family:var(--f-head);font-weight:var(--w-head);letter-spacing:var(--ls-head);text-transform:var(--tt-head);font-size:20px;line-height:1;white-space:nowrap}
@@ -84,7 +84,7 @@ main.main{grid-area:main;padding:22px 32px 90px}
 .prof.slim .ph-av{font-size:26px}
 .prof.slim .pname h2{font-size:calc(var(--fs-title) * .7)}
 .prof .phead{padding-bottom:16px}
-.ptabs{position:sticky;top:var(--top-h);z-index:20;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);margin:0 0 18px;padding:0 4px;border-bottom:1px solid var(--line)}
+.ptabs{position:sticky;top:var(--top-h);z-index:20;background:color-mix(in srgb,var(--bg) 85%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);margin:0 0 18px;padding:0 4px;border-bottom:1px solid var(--line)}
 .tabbody{min-width:0}
 .shelfchips{margin-bottom:12px;flex-wrap:wrap}
 .chip .cn{font-family:var(--f-mono);font-size:10.5px;opacity:.65;margin-left:2px}
@@ -93,7 +93,8 @@ main.main{grid-area:main;padding:22px 32px 90px}
 .lockmark{position:absolute;top:6px;right:6px;z-index:4;font-size:12px;background:rgba(0,0,0,.55);border-radius:6px;padding:1px 4px}
 
 // ── spines cut from the cover, and face-out ──
-.spine.has-art{background:#111}
+/* under its picture a spine keeps a dark shade of its own colour, so a shelf whose pictures are still arriving is a row of spines, not of gaps */
+.spine.has-art{background:linear-gradient(90deg,rgba(0,0,0,.3),rgba(255,255,255,.07) 18%,rgba(0,0,0,0) 40%,rgba(0,0,0,.2)),color-mix(in srgb,var(--sp) 42%,#111)}
 .spine .art{position:absolute;inset:0;background-size:cover;background-position:var(--bp) 50%;border-radius:inherit;filter:saturate(1.08)}
 .spine .art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.5),rgba(255,255,255,.06) 22%,rgba(0,0,0,.05) 45%,rgba(0,0,0,.42)),linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.1) 30%,rgba(0,0,0,.35))}
 .spine.has-art::before,.spine.has-art::after{z-index:2;opacity:.35;background:#fff}

@@ -405,8 +405,12 @@ const TAB_MEDIA: Record<string, string[]> = {
 /** whether a tab belongs in a mode: the core tabs everywhere; the extras only where the mode holds what they're about */
 export function tabFits(mode: Mode, k: string): boolean {
     if (!EXTRA_TABS.includes(k)) return true;
-    const M = modeMedia(mode);
-    return M.includes("*") || (TAB_MEDIA[k] || []).some(x => M.includes(x));
+    const M = modeMedia(mode),
+        about = TAB_MEDIA[k] || [];
+    if (!M.includes("*")) return about.some(x => M.includes(x));
+    // a mode for everything still leaves some things out ("!game"): a tab about only those doesn't belong in it
+    const out = (mode.match || []).filter(p => p.startsWith("!") && !p.includes(":")).map(p => p.slice(1));
+    return about.some(x => !out.includes(x));
 }
 // the tabs a mode shows when it has no list of its own (core/tabs.ts keeps each mode's own list)
 export function defaultTabsFor(mode: Mode): string[] {

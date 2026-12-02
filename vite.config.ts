@@ -5,7 +5,8 @@
 //                       page through (core/test-hook.ts). Nothing else differs: the hook is in only where
 //                       __UL_TEST_HOOK__ is true, and every other build is checked for it (tools/no-test-hook.ts)
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { defineConfig, type Plugin } from "vite";
@@ -19,6 +20,21 @@ const noServiceWorker = (): Plugin => ({
   resolveId: id => (id === "virtual:pwa-register" ? "\0pwa-off" : null),
   load: id => (id === "\0pwa-off" ? "export const registerSW = () => async () => {};" : null)
 });
+
+// A copy of the site can start every new visitor from a library of its own: a profile-export.zip beside index.html
+// (import-export/packs.ts, loadHosted). This site has none, and says so with an empty file of that name, so a first
+// visit is one answered request, not three that fail. A real one in public/ is left as it is.
+const noStarterLibrary = (): Plugin => {
+  let out = "";
+  return {
+    name: "no-starter-library",
+    configResolved: c => void (out = join(c.root, c.build.outDir)),
+    closeBundle() {
+      const f = join(out, "profile-export.zip");
+      if (existsSync(out) && !existsSync(f)) writeFileSync(f, "");
+    }
+  };
+};
 
 // Settings › Data offers the stand-alone catalogue proxy to copy into a Worker of your own: worker/proxy.ts, given to the
 // app (import "virtual:proxy-script") as plain JavaScript. The types come out and the comments stay, then Biome lays it
@@ -57,6 +73,10 @@ export default defineConfig(({ mode }) => {
       outDir: (file ? "dist-file" : "dist") + (e2e ? "-e2e" : ""),
       emptyOutDir: true,
       target: "es2022",
+      // the styles are written for these browsers and newer. Naming them matters: without it the minifier keeps one
+      // of -webkit-backdrop-filter and backdrop-filter, and whichever it drops, some browser loses every blur in the app
+      // (Safari before 18 reads only the first; Chrome and Firefox only the second). tests/unit/build-css.test.ts
+      cssTarget: ["chrome111", "edge111", "firefox115", "safari15.4"],
       chunkSizeWarningLimit: 4000,
       // bridge.html is the app again, at the one address Pathagoras opens (features/bridge/pathagoras.ts); the one-file
       // build has no bridge
@@ -65,6 +85,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       svelte(),
       proxyScriptModule(),
+      file ? [] : noStarterLibrary(),
       file ? [viteSingleFile(), noServiceWorker()] : VitePWA({
         registerType: "prompt",
         injectRegister: false,

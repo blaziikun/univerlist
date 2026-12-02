@@ -32,8 +32,7 @@
     gap: 8px;
     padding: 12px var(--pad);
     background: color-mix(in srgb, var(--bg) 86%, transparent);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
 }
 .plr .cin-head .spacer,
 .plr .cin-under .spacer,
@@ -392,8 +391,7 @@
     font-size: 12px;
     font-variant-numeric: tabular-nums;
     pointer-events: none;
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
     transition: opacity 0.3s;
 }
 .plr.idle .cin-net {
@@ -417,8 +415,7 @@
     color: #eee;
     text-align: center;
     transform: translate(-50%, -50%);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
 }
 .plr .cin-hold[hidden],
 .plr .cin-net[hidden] {
@@ -740,8 +737,7 @@
     border-color: rgba(255, 255, 255, 0.14) !important;
     background: rgba(22, 22, 24, 0.94) !important;
     color: #eee;
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
 }
 .plr .cin-main .cin-pop .hint {
     color: rgba(255, 255, 255, 0.55) !important;

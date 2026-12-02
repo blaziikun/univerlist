@@ -109,7 +109,7 @@ export interface Item {
     franchise?: string;
     seriesNo?: number | string | null; // its number in its series
     chrono?: number | string | null; // its place in story order
-    trackIndex?: number; // a Learning Centre book's place in its pathway
+    trackIndex?: number; // an academic book's place in its subject, for its call number
     order?: number;
     format?: string; // a book's length: Short, Long, Series, Textbook
     vol?: number;
