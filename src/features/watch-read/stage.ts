@@ -31,6 +31,7 @@ import {
     toList,
     ui,
     undo,
+    unitOf,
 } from "../core/core";
 import type { ActEl } from "../core/core";
 import { applyTheme, resolveTheme, THEME_PRESETS } from "../core/theme";
@@ -44,6 +45,7 @@ import { themeList } from "../settings/settings";
 import {
     cinSideRedraw,
     isSeasonish,
+    loadPos,
     playerRedraw,
     seasonSort,
     seasonStem,
@@ -111,7 +113,7 @@ export function stageHeadView(kind: StageKind) {
         covers: stageCovers(),
         srvAct: w ? "watch-servers" : "rl-servers",
         srvOn: !!(w ? ui.watchServers : ui.readServers),
-        srvLabel: "Servers" + (n ? " · " + n : ""),
+        srvLabel: "Your servers" + (n ? " · " + n : ""),
         filesAct: w ? "watch-files" : "read-files",
     };
 }
@@ -158,12 +160,29 @@ export function stageResView(kind: StageKind) {
 }
 const isWatchable = (b: Entry) => b.medium === "tv" || b.medium === "anime" || b.medium === "film";
 const isGoing = (b: Entry) => b.status === "active" || b.status === "redo";
-/** what you were in the middle of (page/StageContinue.svelte), newest first; null when there's nothing */
+/** when you last touched something: a logged session, a change to it, AniList's own "updated" (an import), or the
+ *  latest of those */
+export function lastTouched(b: Entry): number {
+    const t = [Date.parse(b.lastAt || "") || 0, (Number(b.alUpdated) || 0) * 1000];
+    for (const l of b.log || []) t.push(Date.parse(l.date) || 0);
+    return Math.max(...t);
+}
+/** whether you've actually begun it: something logged, or a place kept in the player. A film is one sitting, so one
+ *  you're watching counts as begun */
+export function begun(b: Entry, pos: Record<string, unknown> = loadPos()): boolean {
+    if (b.medium === "film" || (b.prog || 0) > 0 || (b.log || []).length) return true;
+    const k = (b.groupId || b.id) + ":";
+    return Object.keys(pos).some(x => x.startsWith(k));
+}
+/** what you were in the middle of (page/StageContinue.svelte): only what you've begun, the one you touched last
+ *  first, each with what comes next. Something marked in progress but never begun waits in the library, so it
+ *  doesn't push what you're really watching off the list. null when there's nothing */
 function continueView(kind: StageKind) {
     const w = kind === "watch",
+        pos = loadPos(),
         L = all()
-            .filter(b => (w ? isWatchable(b) : readable(b)) && isGoing(b))
-            .sort((a, b) => String(b.lastAt || "").localeCompare(String(a.lastAt || "")))
+            .filter(b => (w ? isWatchable(b) : readable(b)) && isGoing(b) && begun(b, pos))
+            .sort((a, b) => lastTouched(b) - lastTouched(a))
             .slice(0, 24);
     if (!L.length) return null;
     return {
@@ -175,9 +194,17 @@ function continueView(kind: StageKind) {
             b,
             title: cleanTitle(titleOf(b)),
             sub: b.medium === "film" ? String(b.year || "Film") : progText(b),
+            next: nextUp(b),
             pct: pct(b),
         })),
     };
+}
+/** what pressing it starts: the next episode or chapter, or "" when that isn't known (a film, a book by pages) */
+function nextUp(b: Entry): string {
+    if (b.medium === "film" || b.medium === "book") return "";
+    const n = Math.floor(b.prog || 0) + 1;
+    if (b.total && n > b.total) return "";
+    return `${unitOf(b)[2]} ${n} next`;
 }
 // whether the page would list what you're in the middle of, with nothing typed
 const contShown = () => !!continueView(ui.page === "read" ? "read" : "watch");
@@ -189,6 +216,8 @@ export function watchPageView() {
         show,
         cont: show || W.q ? null : continueView("watch"),
         browse: !show && !W.q && LIBS().length > 0,
+        // nothing set up to play from yet: the ways in, in place of an empty page
+        start: !show && !W.q && !servers().length && !LIBS().length,
         empty: !show && !W.q && !all().some(b => isWatchable(b) && isGoing(b)),
     };
 }
@@ -200,6 +229,8 @@ export function readPageView() {
         servers: !!ui.readServers,
         cont: book || SG.rq ? null : continueView("read"),
         browse: !book && !SG.rq && RLIBS().length > 0,
+        start: !book && !SG.rq && !RLIBS().length,
+        free: !book,
         empty: !book && !SG.rq && !all().some(b => readable(b) && isGoing(b)),
     };
 }

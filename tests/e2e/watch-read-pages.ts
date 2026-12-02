@@ -123,10 +123,10 @@ const feed = (t: string, e: string) =>
         "Watch shows what you're in the middle of",
         await ev(
             () =>
-                [...document.querySelectorAll(".stcont .sli .st")].map(x => x.textContent).join() ===
+                [...document.querySelectorAll(".stcont .sli .st")].map(x => x.firstChild?.textContent).join() ===
                 "Long Road,Quiet Harbour"
         ),
-        await ev(() => [...document.querySelectorAll(".stcont .sli .st")].map(x => x.textContent).join())
+        await ev(() => [...document.querySelectorAll(".stcont .sli .st")].map(x => x.firstChild?.textContent).join())
     );
     await p.click(".stcont summary");
     await p.waitForTimeout(100);
@@ -392,7 +392,9 @@ const feed = (t: string, e: string) =>
     ok(
         "Read: what you're reading",
         await ev(
-            () => [...document.querySelectorAll(".stcont .sli .st")].map(x => x.textContent).join() === "Paper Lanterns"
+            () =>
+                [...document.querySelectorAll(".stcont .sli .st")].map(x => x.firstChild?.textContent).join() ===
+                "Paper Lanterns"
         )
     );
     await p.fill("#rq", "Paper");

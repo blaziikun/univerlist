@@ -469,6 +469,8 @@ export function showView() {
             .join(" · "),
         name: grouped ? groupName(s.groupId) || s.title : s.title,
         about: !grouped && s.about && wp.place.about !== "off" ? s.about.slice(0, 420) : "",
+        // a film or series: where it's streaming in your country, as well as what you can play yourself
+        w2w: !grouped && (s.medium === "film" || s.medium === "tv") ? s : null,
         entry: b ? { id: b.id, pill: "pill " + b.status, word: statusWord(b.status, s.medium) } : null,
         servers: "Servers" + (nss ? " · " + nss : ""),
         // what your servers said: "● On Living room (6 episodes) ", or what went wrong, and a way to pick by hand

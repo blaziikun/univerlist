@@ -16,6 +16,7 @@
     import StageContinue from "./StageContinue.svelte";
     import StageHead from "./StageHead.svelte";
     import StageResults from "./StageResults.svelte";
+    import StageStart from "./StageStart.svelte";
     import WatchServers from "./WatchServers.svelte";
 
     const v = $derived.by(() => {
@@ -30,4 +31,4 @@
     });
 </script>
 
-<div class="watch stage"><StageHead kind="watch" />{" "}{#if v.servers}<WatchServers />{" "}{/if}{#if v.show}<ShowPage />{:else}<div id="sres"><StageResults kind="watch" /></div>{#if v.cont}<StageContinue c={v.cont} hidden={!!typed} />{/if}{#if v.browse}<LibBrowse />{/if}{" "}{#if v.empty && !typed}<div class="empty"><h3>Find something to watch</h3><p>Type above. Episodes come from TVmaze and AniList; you play your own files, links or servers.</p></div>{/if}{/if}</div>
+<div class="watch stage"><StageHead kind="watch" />{" "}{#if v.servers}<WatchServers />{" "}{/if}{#if v.show}<ShowPage />{:else}<div id="sres"><StageResults kind="watch" /></div>{#if v.cont}<StageContinue c={v.cont} hidden={!!typed} />{/if}{#if v.start && !typed}<StageStart kind="watch" />{/if}{#if v.browse}<LibBrowse />{/if}{" "}{#if v.empty && !v.start && !typed}<div class="empty"><h3>Find something to watch</h3><p>Type above. Episodes come from TVmaze and AniList; you play your own files, links or servers.</p></div>{/if}{/if}</div>

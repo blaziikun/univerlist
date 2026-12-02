@@ -9,7 +9,8 @@ browser menu.
 
 Anime, manga, books, comics, films, TV, games and albums sit on shelves you arrange, each mode with its own look. Covers
 and details come from open catalogues (AniList, TMDB, IGDB, Open Library, MusicBrainz and others), with nothing to sign
-up for. Watch & read plays and opens your own files and servers, with subtitles on in your language. What you study
+up for. Watch & read plays and opens your own files and servers, with subtitles on in your language, and reads free
+public-domain books from Project Gutenberg and Standard Ebooks; a film's card says where it's streaming. What you study
 from carries a Learning tag. Everything stays in your browser and moves as one zip; an account is optional, signs in with a passkey, and
 syncs your library end-to-end encrypted.
 

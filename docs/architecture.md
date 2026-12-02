@@ -406,7 +406,9 @@ tests, and the screenshots.
 - **Anything from outside is checked before it's used:** imports, backups, extension manifests, catalogue answers, URLs.
   Text from data is escaped wherever it's shown, and links from data open only `http(s)`.
 - **Watch plays only your own sources**: files on the device, your own network, servers you added, YouTube
-  (`watch-read/own-sources.ts`). Every way an address comes in goes through that one check.
+  (`watch-read/own-sources.ts`). Every way an address comes in goes through that one check. Read's one exception is
+  public-domain books from Project Gutenberg and Standard Ebooks, through the Worker's `books` route only
+  (`watch-read/freebooks.ts`).
 - **No keys or personal data in the repo.** People's keys live in their browser and, sealed with their passphrase, in
   their exports. Secret server keys live only in the Worker. Test data is invented.
 - **By feature, not by file type.** Everything about one feature sits in one folder.

@@ -272,6 +272,48 @@ describe("/aniskip, for Skip intro", () => {
     });
 });
 
+describe("/books, free public-domain books for the reader", () => {
+    it("searches Project Gutenberg through Gutendex, EPUBs only", async () => {
+        const f = vi.spyOn(globalThis, "fetch").mockResolvedValue(json({ results: [] }));
+        expect((await proxy(own("/api/books/gutenberg?q=middlemarch"), env, "/api")).status).toBe(200);
+        expect(String(f.mock.calls[0][0])).toBe(
+            "https://gutendex.com/books/?search=middlemarch&page=1&languages=en&mime_type=application%2Fepub"
+        );
+    });
+    it("fetches a Gutenberg EPUB by its number, and a Standard Ebooks download by its own path", async () => {
+        const f = vi
+            .spyOn(globalThis, "fetch")
+            .mockImplementation(
+                async () => new Response("PK", { headers: { "Content-Type": "application/epub+zip" } })
+            );
+        const a = await proxy(own("/api/books/gutenberg/145.epub"), env, "/api");
+        expect(a.status).toBe(200);
+        expect(a.headers.get("Content-Type")).toBe("application/epub+zip");
+        expect(String(f.mock.calls[0][0])).toBe("https://www.gutenberg.org/ebooks/145.epub3.images");
+        const path = "/ebooks/george-eliot/middlemarch/downloads/george-eliot_middlemarch.epub";
+        expect((await proxy(own("/api/books/standard/file?path=" + path), env, "/api")).status).toBe(200);
+        expect(String(f.mock.calls[1][0])).toBe("https://standardebooks.org" + path);
+    });
+    it("fetches nothing else: no other site, no other path, not for another website's page", async () => {
+        const f = vi.spyOn(globalThis, "fetch");
+        for (const p of [
+            "/api/books/gutenberg/x.epub",
+            "/api/books/gutenberg/1/2.epub",
+            "/api/books/standard/file?path=https://evil.example/a.epub",
+            "/api/books/standard/file?path=/ebooks/a/b/../../../../x.epub",
+            "/api/books/standard/file?path=/feeds/opds/all",
+            "/api/books/gutenberg",
+            "/api/books/elsewhere",
+        ])
+            expect((await proxy(own(p), env, "/api")).status, p).toBeGreaterThanOrEqual(400);
+        const other = new Request("https://u.dev/api/books/gutenberg/145.epub", {
+            headers: { Origin: "https://evil.example" },
+        });
+        expect((await proxy(other, env, "/api")).status).toBe(403);
+        expect(f).not.toHaveBeenCalled();
+    });
+});
+
 describe("the proxy, hardened for a public site", () => {
     it("inside the site, your own keys answer only with the password, even if you never set one", async () => {
         const noPass = { SGDB_KEY: "s" };

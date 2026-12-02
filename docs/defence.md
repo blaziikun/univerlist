@@ -484,6 +484,26 @@ says a chapter has a billion pages gets at most 5,000 addresses (`MAX_PAGES`). `
 behind (`tests/stress/memory.ts`); a 300-page chapter opens in under 2 s, and as one strip fewer than 60 of its 300
 pages load at first (`tests/stress/reader-big.ts`).
 
+**Free books, the one exception.** Read also takes public-domain books from two public libraries: Project Gutenberg,
+searched through Gutendex, and Standard Ebooks' open New Releases feed (`watch-read/freebooks.ts`). Neither answers
+another site's page, so the Worker asks for them (`worker/proxy.ts`, the `books` route), and only for these: a search
+of Gutendex, a Gutenberg book by its number, the one feed, and a download whose path is one of Standard Ebooks' own
+(`/ebooks/…/downloads/….epub`). It fetches no address it's given, answers only the site's own pages, keeps each answer
+for everyone for a day, passes nothing over 40 MB, and counts against the same limits as the other lookups
+(`tests/unit/proxy.test.ts`, "/books"). What comes back is read like any catalogue's: a book without an EPUB, or a
+download or cover pointing anywhere else, is left out (`gutenbergBooks`, `standardBooks`;
+`tests/unit/watch-read-sources.test.ts`). The book opens as an EPUB in the same sandboxed reader, and goes on your shelf
+as one you're reading (`tests/e2e/free-books.ts`, under the real security header). Videos have no such exception.
+
+**Where to watch.** A film's or series' card and its Watch page say which services have it in your country (TMDB's
+`watch/providers`, from JustWatch, credited; `sources/where-to-watch.ts`). It only says where: it plays nothing, and its
+one link is TMDB's own page for the title.
+
+**Continue** lists only what you've begun: something logged, or a place kept in the player. Marked in progress but
+never begun (an import often does that) waits in the library, so it doesn't push what you're really watching off the
+list. The one touched last comes first: a session, a change, or AniList's own "updated" for what an import brought
+(`watch-read/stage.ts`, `begun`, `lastTouched`).
+
 **Where it fails.** A server you add yourself counts as yours, whatever it serves: the rule stops the app from finding or
 offering other people's videos, not you from typing an address. A `.ts.net` name can be made public (Tailscale Funnel),
 so it's trusted as "your network" on Tailscale's word.

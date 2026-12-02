@@ -142,7 +142,7 @@ UniverList [Watch | Read]                      ← the switch only shows on thes
 ┌───────────────────────────────────────────────┐
 │ Search anime, shows and films…                │ ← answers as you type; ↑ ↓ and Enter
 └───────────────────────────────────────────────┘
- All · Anime · TV · Film        ☐ Covers   Servers   Upload files
+ All · Anime · TV · Film        ☐ Covers   Your servers   Open files
  ▸ Continue watching
 \`\`\`
 
@@ -170,7 +170,13 @@ UniverList [Watch | Read]                      ← the switch only shows on thes
 | Picture-in-picture, with the subtitles | I |
 | Back | Esc |
 
-**Servers**: Jellyfin, Emby, Plex, Komga, Kavita, Calibre-web, any OPDS catalogue, or a shared folder (yours or a friend's). Episodes and chapters are matched by name; if one copy won't play, the next is tried. **Upload files** plays or reads files from this computer without copying them anywhere.
+**Your servers**: Jellyfin, Emby, Plex, Komga, Kavita, Calibre-web, any OPDS catalogue, or a shared folder (yours or a friend's). Episodes and chapters are matched by name; if one copy won't play, the next is tried. **Open files** plays or reads files from this computer without copying them anywhere.
+
+**Free books** (Read): search Project Gutenberg, or browse Standard Ebooks' newest releases, and read one here. It goes on your shelf as a book you're reading. These two public libraries are the only place Read takes books that aren't yours; they come through the site, so not in the downloaded file.
+
+**Continue** lists only what you've begun (an episode or chapter logged, or a place kept in the player), the one you touched last first, with what comes next.
+
+**Where to watch**: a film's or series' card and its Watch page list the services that have it in your country (Settings › Advanced › Film and TV region), from TMDB and JustWatch. It only says where; it plays nothing.
 
 ---
 

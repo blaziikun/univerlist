@@ -17,6 +17,7 @@
     import type { Entry, Modal } from "../../core/model";
     import ItemParts from "./ItemParts.svelte";
     import ItemProgress from "./ItemProgress.svelte";
+    import WhereToWatch from "./WhereToWatch.svelte";
 
     let { b, m }: { b: Entry; m: Modal } = $props();
 
@@ -52,6 +53,7 @@
 {#if (b.genres || []).length}<div class="sec gensec"><span class="label">Genres</span><div class="chips">{#each b.genres as g}<button class="chip" data-act="go-genre" data-k={g} title={genreDesc(g) || undefined}>{g}</button>{/each}</div></div>{/if}
 {#if b.themes?.length}<details class="sec themesec"><summary class="label">Themes · {b.themes.length}</summary><div class="chips">{#each b.themes as g}<span class="chip ghostchip">{g}</span>{/each}</div></details>{/if}
 <ItemProgress {b} {m} />
+{#if b.medium === "film" || b.medium === "tv"}<WhereToWatch {b} />{/if}
 {@render sec("Why it's for you", b.why)}{#if b.favWhy}{@render sec("Why it's a favourite", b.favWhy)}{/if}{#if b.cw}<div class="sec"><p class="label">Content note</p><p style="color:var(--warn)">{b.cw}</p></div>{/if}
 <div class="sec"><p class="label">Tags</p><div class="tagedit">{#each b.tags || [] as t}<span class="tag"><i style="background:{tags[t]?.color || 'var(--muted)'}"></i>{t}<button data-act="untag" data-k={t} aria-label="Remove {t}">✕</button></span>{/each}
         <input class="inp" id="tag-in" list="tag-opts" placeholder="Add a tag, press Enter" onkeydown={tagKey} /><datalist id="tag-opts">{#each Object.keys(tags).filter(t => !(b.tags || []).includes(t)).sort() as t}<option value={t}></option>{/each}</datalist></div></div>

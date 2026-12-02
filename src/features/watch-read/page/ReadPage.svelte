@@ -15,6 +15,8 @@
     import ReadServers from "./ReadServers.svelte";
     import StageContinue from "./StageContinue.svelte";
     import StageHead from "./StageHead.svelte";
+    import StageStart from "./StageStart.svelte";
+    import FreeBooks from "./FreeBooks.svelte";
     import StageResults from "./StageResults.svelte";
 
     const v = $derived.by(() => {
@@ -29,4 +31,4 @@
     });
 </script>
 
-{#if v.book}<ReadBook servers={v.servers} />{:else}<div class="watch read stage"><StageHead kind="read" />{" "}{#if v.servers}<ReadServers />{" "}{/if}<div id="sres"><StageResults kind="read" /></div>{#if v.cont}<StageContinue c={v.cont} hidden={!!typed} />{/if}{#if v.browse}<ReadBrowse />{/if}{" "}{#if v.empty}<div class="empty"><h3>Nothing open</h3><p>Search above, upload a file, or connect a server.</p></div>{" "}{/if}<p class="hint wnote">Nothing is uploaded anywhere: files you open stay on this computer, and chapters on your servers are read straight from them.</p></div>{/if}
+{#if v.book}<ReadBook servers={v.servers} />{:else}<div class="watch read stage"><StageHead kind="read" />{" "}{#if v.servers}<ReadServers />{" "}{/if}<div id="sres"><StageResults kind="read" /></div>{#if v.cont}<StageContinue c={v.cont} hidden={!!typed} />{/if}{#if v.start && !typed}<StageStart kind="read" />{/if}{#if v.browse}<ReadBrowse />{/if}{" "}{#if v.free && !typed}<FreeBooks />{/if}{#if v.empty && !v.start && !typed}<div class="empty"><h3>Nothing open</h3><p>Search above, open a file, or connect a server.</p></div>{" "}{/if}<p class="hint wnote">Nothing is uploaded anywhere: files you open stay on this computer, and chapters on your servers are read straight from them.</p></div>{/if}

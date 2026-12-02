@@ -23,19 +23,21 @@
 //  address and in total (SHARED_RL, SHARED_ALL in wrangler.jsonc). Every other key is yours alone: inside the site it
 //  answers only with PASS. Keys never leave this Worker.
 //
-//  Needs no key: /status (which sources are set up) and /aniskip (where an anime episode's opening starts and ends,
-//  from AniSkip, for the player's Skip intro).
+//  Needs no key: /status (which sources are set up), /aniskip (where an anime episode's opening starts and ends,
+//  from AniSkip, for the player's Skip intro) and /books (free public-domain books for the reader: Project Gutenberg,
+//  through Gutendex, and Standard Ebooks' open New Releases feed, with their EPUBs).
 // ─────────────────────────────────────────────────────────────────
 
 // ═══════════════════════════════════════════
 //  WHAT IT ANSWERS
 // ═══════════════════════════════════════════
 
-const OPEN = ["status", "aniskip"];
+const OPEN = ["status", "aniskip", "books"];
 const LENT = ["tmdb", "igdb"];
 const OWN = ["sgdb", "tgdb", "cv", "hc", "ss"];
 // only the lookups the app makes, with only the settings it sends
-const TMDB_PATHS = /^(configuration|search\/(movie|tv)|(movie|tv)\/\d+(\/images)?|tv\/\d+\/season\/\d+)$/;
+const TMDB_PATHS =
+    /^(configuration|search\/(movie|tv)|(movie|tv)\/\d+(\/images|\/watch\/providers)?|tv\/\d+\/season\/\d+)$/;
 const TMDB_PARAMS: Record<string, (v: string) => boolean> = {
     query: v => v.length <= 200,
     include_adult: v => v === "true" || v === "false",
@@ -184,7 +186,8 @@ async function once(
     service: string,
     req: Request,
     env: ProxyEnv,
-    lookUp: () => Promise<Response>
+    lookUp: () => Promise<Response>,
+    type = "application/json"
 ): Promise<Response> {
     // no cache when it runs outside Cloudflare (the unit tests)
     const cache = typeof caches === "undefined" ? null : caches.default;
@@ -197,7 +200,7 @@ async function once(
     for (const [limit, key] of limits)
         if (limit && !(await limit.limit({ key })).success) return say(429, "slow down", { "Retry-After": "60" });
     const r = await lookUp();
-    const answer = pass(r, "application/json");
+    const answer = pass(r, type);
     if (cache && r.ok) await cache.put(cacheKey, answer.clone());
     return answer;
 }
@@ -294,6 +297,57 @@ export async function proxy(req: Request, env: ProxyEnv, base = ""): Promise<Res
         return once(`${url.origin}${base}/aniskip/${rest}`, "aniskip", req, env, () =>
             fetch(`https://api.aniskip.com/v2/skip-times/${rest}?types=op&types=mixed-op&episodeLength=0`)
         );
+    }
+    // free, public-domain books for the reader: Project Gutenberg (searched through Gutendex) and Standard Ebooks'
+    // open New Releases feed, and their EPUBs. Neither answers another website's page, so the Worker asks for it, and
+    // only at these addresses: a book's number, or a path that is one of Standard Ebooks' own downloads
+    if (route === "books") {
+        if (inSite && !ownPage && !passed) return say(403, "only for this site's own pages");
+        if (req.method !== "GET") return say(405, "no");
+        const ua = { "User-Agent": "UniverList (+https://univerlist.app)" };
+        if (rest === "gutenberg") {
+            const words = (q.get("q") || "").trim().slice(0, 120),
+                page = q.get("page") || "1";
+            if (!words || !/^\d{1,3}$/.test(page)) return say(400, "bad request");
+            const p = new URLSearchParams({ search: words, page, languages: "en", mime_type: "application/epub" });
+            return once(`${url.origin}${base}/books/gutenberg?${p}`, "books", req, env, () =>
+                fetch(`https://gutendex.com/books/?${p}`, { headers: ua })
+            );
+        }
+        const pg = /^gutenberg\/(\d{1,7})\.epub$/.exec(rest);
+        if (pg)
+            return book(`https://www.gutenberg.org/ebooks/${pg[1]}.epub3.images`, `${url.origin}${base}/books/${rest}`);
+        if (rest === "standard")
+            return once(
+                `${url.origin}${base}/books/standard`,
+                "books",
+                req,
+                env,
+                () => fetch("https://standardebooks.org/feeds/opds/new-releases", { headers: ua }),
+                "application/atom+xml"
+            );
+        if (rest === "standard/file") {
+            const at = q.get("path") || "";
+            if (!/^\/ebooks\/[a-z0-9-]+(\/[a-z0-9-]+){1,3}\/downloads\/[a-z0-9_.-]+\.epub$/.test(at))
+                return say(400, "bad request");
+            return book(`https://standardebooks.org${at}`, `${url.origin}${base}/books/standard/file?path=${at}`);
+        }
+        return say(404, "no such book source");
+        // one EPUB, kept a week for everyone; nothing over 40 MB is passed on
+        async function book(from: string, cacheKey: string): Promise<Response> {
+            return once(
+                cacheKey,
+                "books",
+                req,
+                env,
+                async () => {
+                    const r = await fetch(from, { headers: ua, redirect: "follow" });
+                    if (Number(r.headers.get("Content-Length") || 0) > 40e6) return say(413, "too big");
+                    return r;
+                },
+                "application/epub+zip"
+            );
+        }
     }
     if (route === "tmdb") {
         if (!env.TMDB_KEY) return need("TMDB_KEY");
