@@ -134,7 +134,11 @@ const PATHAGORAS = "https://pathagoras.sayel.dev";
         shown.focused === "Not now",
         shown.focused
     );
-    await w1.keyboard.press("Escape");
+    // Escape closes the window inside its own keydown, so there's no page left for a keyup: send the keydown alone,
+    // and a closed page is the answer, not an error
+    await w1.keyboard.down("Escape").catch(e => {
+        if (!w1.isClosed()) throw e;
+    });
     ok(
         "Escape declines, and tells Pathagoras",
         await until(async () => (await got()).some(m => m.step === "declined")),
