@@ -6,21 +6,23 @@
 //    1. this page tells Pathagoras it's ready (postMessage, to Pathagoras's exact address only)
 //    2. Pathagoras offers the books you're reading or have finished there
 //    3. this page asks you, showing what would change; nothing happens until you allow it
-//    4. allowed: statuses move forward (never back), books it has that aren't here are added, tagged Learning, and
-//       every Learning book goes back; then the window closes. Not allowed: it says so, and closes
+//    4. allowed: offered statuses move forward (never back), books it has that aren't here are added, tagged Learning,
+//       the changes you made on purpose there are applied as made (protocol 2: a status, a rating, off Learning, or
+//       deleted), and every Learning book goes back; then the window closes. Not allowed: it says so, and closes
 //  Messages from anywhere else, or from anything but the window that opened this one, are ignored. The page needs its
 //  opener, so /bridge is the one address that isn't Cross-Origin-Opener-Policy: same-origin (public/_headers), and the
 //  service worker leaves it to the network (vite.config.ts). The protocol is Pathagoras's docs/univerlist-bridge.md.
 // ─────────────────────────────────────────────────────────────────
 
-import { addItem, items, LEARNING_TAG } from "../core/core";
+import { addItem, change, items, LEARNING_TAG } from "../core/core";
 import { isBooted } from "../core/events";
 import type { Item } from "../core/model";
 import { setStatus } from "../library/item-actions";
-import { isLearning, planBridge, readOffer, type Sent } from "./plan";
+import { type Change, isLearning, type Planned, planBridge, planChanges, readOffer, type Sent } from "./plan";
 
 const PATHAGORAS = "https://pathagoras.sayel.dev";
-const VERSION = 1;
+/** the newest protocol this side speaks; it answers each offer in the protocol it came in */
+const VERSION = 2;
 
 const isBridge = () => location.pathname.replace(/\.html$/, "") === "/bridge";
 
@@ -28,17 +30,20 @@ export function startPathagorasBridge(): void {
     if (!isBridge() || new URLSearchParams(location.search).get("from") !== "pathagoras") return;
     const opener = window.opener as Window | null;
     if (!opener) return;
-    const say = (step: string, extra: object = {}) =>
-        opener.postMessage({ kind: "univerlist-bridge", v: VERSION, step, ...extra }, PATHAGORAS);
+    const sayIn =
+        (v: number) =>
+        (step: string, extra: object = {}) =>
+            opener.postMessage({ kind: "univerlist-bridge", v, step, ...extra }, PATHAGORAS);
     addEventListener("message", event => {
         if (event.origin !== PATHAGORAS || event.source !== opener) return;
-        const offers = readOffer(event.data, VERSION);
-        if (offers) ask(offers, say);
+        const offer = readOffer(event.data);
+        if (offer) ask(offer.books, offer.changes, sayIn(offer.v));
     });
     const wait = setInterval(() => {
         if (!isBooted()) return;
         clearInterval(wait);
-        say("ready");
+        // ready, in every protocol this side speaks: an older Pathagoras listens for 1
+        for (let v = 1; v <= VERSION; v++) sayIn(v)("ready");
     }, 100);
 }
 
@@ -46,8 +51,23 @@ const learningBooks = () =>
     [...items.entries()].map(([id, it]) => ({ ...it, id })).filter(it => isLearning(it, LEARNING_TAG));
 const allBooks = () => [...items.entries()].map(([id, it]) => ({ ...it, id })).filter(it => it.medium === "book");
 
-function ask(offers: ReturnType<typeof readOffer> & object, say: (step: string, extra?: object) => void) {
+/** one change, in words, for the window */
+function described(change: Planned): string {
+    const title = `"${change.title}"`;
+    if (change.op === "status")
+        return `${title}: ${change.status === "done" ? "finished" : change.status === "active" ? "reading" : "want to read"}`;
+    if (change.op === "rate") return `${title}: rated ${change.rating} out of 5 (${change.rating * 2} out of 10 here)`;
+    if (change.op === "untag") return `${title}: taken off Learning (it stays in your library)`;
+    return `${title}: deleted from your library`;
+}
+
+function ask(
+    offers: NonNullable<ReturnType<typeof readOffer>>["books"],
+    asked: Change[],
+    say: (step: string, extra?: object) => void
+) {
     const plan = planBridge(offers, allBooks());
+    const changes = planChanges(asked, allBooks());
     const box = document.createElement("div");
     box.className = "bridge-ask";
     box.setAttribute("role", "dialog");
@@ -78,6 +98,12 @@ function ask(offers: ReturnType<typeof readOffer> & object, say: (step: string, 
         line(
             `Here, ${plan.moves.length} would move on (statuses only go forward) and ${plan.adds.length} would be added, tagged Learning.`
         ),
+        ...(changes.length
+            ? [
+                  line(`And ${changes.length} change${changes.length === 1 ? "" : "s"} you made in Pathagoras:`),
+                  list(changes),
+              ]
+            : []),
         line("Nothing else in your library is read or changed."),
         buttons
     );
@@ -89,6 +115,7 @@ function ask(offers: ReturnType<typeof readOffer> & object, say: (step: string, 
     };
     allow.onclick = () => {
         for (const m of plan.moves) setStatus(m.id, m.status);
+        for (const c of changes) apply(c);
         for (const a of plan.adds)
             addItem({
                 title: a.title,
@@ -103,10 +130,36 @@ function ask(offers: ReturnType<typeof readOffer> & object, say: (step: string, 
             title: b.title,
             creator: b.creator || "",
             status: b.status,
+            ...(typeof b.rating === "number" ? { rating: b.rating } : {}),
         }));
-        say("books", { books, added: plan.adds.length, moved: plan.moves.length });
+        say("books", { books, added: plan.adds.length, moved: plan.moves.length, applied: changes.length });
         box.replaceChildren(line("Done. This window closes in a moment."));
         // a moment for the library to save before the window goes
         setTimeout(close, 1500);
     };
+}
+
+/** the changes as a list, deletions marked */
+function list(changes: Planned[]): HTMLElement {
+    const ul = document.createElement("ul");
+    ul.className = "bridge-changes";
+    for (const change of changes) {
+        const li = document.createElement("li");
+        li.textContent = described(change);
+        if (change.op === "delete") li.className = "warn";
+        ul.append(li);
+    }
+    return ul;
+}
+
+/** one change made on purpose in Pathagoras, carried out as made */
+function apply(c: Planned): void {
+    if (c.op === "status") setStatus(c.id, c.status);
+    else if (c.op === "rate")
+        change("Rating from Pathagoras", c.id, b => (b ? { ...b, rating: c.rating * 2 } : undefined));
+    else if (c.op === "untag")
+        change("Off Learning, from Pathagoras", c.id, b =>
+            b ? { ...b, tags: (b.tags || []).filter(tag => tag !== LEARNING_TAG) } : undefined
+        );
+    else change("Deleted, from Pathagoras", c.id, b => (b ? null : undefined));
 }

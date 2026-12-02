@@ -1,6 +1,6 @@
 // The Pathagoras bridge's plan: statuses only move forward, new books are added once, and only a real offer is read.
 import { describe, it, expect } from "vitest";
-import { planBridge, readOffer, sameTitle } from "../../src/features/bridge/plan";
+import { planBridge, planChanges, readOffer, sameTitle } from "../../src/features/bridge/plan";
 import type { Item } from "../../src/features/core/model";
 
 const book = (id: string, title: string, creator: string, status: Item["status"]) =>
@@ -45,19 +45,46 @@ describe("the Pathagoras bridge", () => {
         expect(plan.moves).toEqual([{ id: "a", status: "done" }]);
     });
 
-    it("reads only an offer from this protocol", () => {
+    it("reads an offer of protocol 1 or 2, and only that", () => {
         expect(
-            readOffer(
-                {
-                    kind: "pathagoras-bridge",
-                    v: 1,
-                    step: "offer",
-                    books: [{ title: "x", status: "done" }, { title: "y", status: "want" }, "junk"],
-                },
-                1
-            )
-        ).toEqual([{ title: "x", creator: "", status: "done" }]);
-        expect(readOffer({ kind: "pathagoras-bridge", v: 2, step: "offer", books: [] }, 1)).toBeNull();
-        expect(readOffer("nope", 1)).toBeNull();
+            readOffer({
+                kind: "pathagoras-bridge",
+                v: 1,
+                step: "offer",
+                books: [{ title: "x", status: "done" }, { title: "y", status: "want" }, "junk"],
+            })
+        ).toEqual({ books: [{ title: "x", creator: "", status: "done" }], changes: [], v: 1 });
+        expect(readOffer({ kind: "pathagoras-bridge", v: 3, step: "offer", books: [] })).toBeNull();
+        expect(readOffer("nope")).toBeNull();
+    });
+
+    it("reads the changes in a protocol 2 offer, dropping anything malformed", () => {
+        const read = readOffer({
+            kind: "pathagoras-bridge",
+            v: 2,
+            step: "offer",
+            books: [],
+            changes: [
+                { op: "status", title: "Calculus", creator: "Spivak", status: "active" },
+                { op: "rate", title: "Calculus", creator: "Spivak", rating: 9 },
+                { op: "rate", title: "Calculus", creator: "Spivak", rating: 4 },
+                { op: "untag", title: "Dune", creator: "Herbert", univerlistId: "d" },
+                { op: "explode", title: "x" },
+                { op: "delete", title: "" },
+            ],
+        });
+        expect(read?.changes.map(change => change.op)).toEqual(["status", "rate", "untag"]);
+    });
+
+    it("matches changes to books here, a later change to the same book and kind winning", () => {
+        const planned = planChanges(
+            [
+                { op: "status", title: "Calculus", creator: "Michael Spivak", status: "done" },
+                { op: "status", title: "Calculus", creator: "Spivak", status: "active" },
+                { op: "delete", title: "Not here", creator: "" },
+            ],
+            [book("a", "Calculus", "Michael Spivak", "done")]
+        );
+        expect(planned).toEqual([{ op: "status", title: "Calculus", creator: "Spivak", status: "active", id: "a" }]);
     });
 });
