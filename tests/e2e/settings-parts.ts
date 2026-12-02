@@ -154,6 +154,8 @@ const H = { "access-control-allow-origin": "*", "content-type": "application/jso
 
     // ----- types: renamed, folded into another, and back -----
     await go("library");
+    // Types sits folded, one level down: open it as you would
+    await p.click('details.sgroup2:has(h3:text-is("Types")) > summary');
     ok(
         "each type of what you have is listed",
         await ev(

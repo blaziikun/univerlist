@@ -33,7 +33,7 @@
             }} />
     </Row>
 </Group>
-<Group title="Types">
+<Group title="Types" open={false}>
     <KindTypes />
     {#if !store.ui.typesAll}<button class="linkbtn" onclick={() => store.go({ typesAll: true })}>Show every kind of thing, not just what you have</button>{/if}
     <p class="hint">Types come from what's in your library and grow with it. Rename one, or fold one into another (ONA and OVA sit with anime series by default); what each thing is stored as never changes, so you can split them back out any time. Which types a mode shows: Settings › Modes.</p>

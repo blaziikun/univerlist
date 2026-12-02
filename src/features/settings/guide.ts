@@ -37,7 +37,7 @@ UniverList
 ├── Private          ← a separate, encrypted collection behind a passphrase
 ├── Account & sync   ← one passkey and a recovery code; your library on all your devices (official extension)
 └── Settings         ← General · Account & sync · Library · Appearance · Backdrops (beta) · Modes · Data, sources & keys ·
-                       Private collection · Extensions · Keybinds · Tags · Advanced
+                       Private collection · Extensions · Shortcuts · Tags · Advanced
 \`\`\`
 
 Each mode starts with the core tabs (Overview, Library, Favourites, Stats, Lists, Insights) plus its own: This season (Culture), Series and Quotes (Literature), Diary (Film & TV), Playing (Games). Only the tabs that fit a mode are offered in it: This season where there's anime, and Releasing (what's still coming out, and when) where there's TV or anime.

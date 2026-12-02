@@ -281,8 +281,11 @@ export function initKeys() {
         },
         true
     );
-    // a long press on a touch screen opens the item menu too (iOS sends no contextmenu for it): where it started, and when
-    // it last opened one
+    // a long press on a touch screen opens the same menus a right-click does (iOS sends no contextmenu for one): on a
+    // cover or row, a list, a character, a mode, a tab, a tier chip. Not on a whole overview block: a press while
+    // reading it shouldn't open its settings. Where the press started, and when it last opened a menu
+    const PRESSABLE =
+        '[data-act="open"][data-id], [data-act="watch-item"][data-id], .tchip[data-tkey], .rkrow[data-tkey], [data-act="open-char"][data-k], [data-charid], [data-act="go-list"][data-k], [data-act="mode"][data-k], .ptabs [data-act="tab"][data-k]';
     let press: { t: ReturnType<typeof setTimeout>; x: number; y: number } | null = null,
         swallow = 0;
     const lift = () => {
@@ -291,8 +294,8 @@ export function initKeys() {
     };
     document.addEventListener("contextmenu", e => {
         if (e.shiftKey || closestTo(e, "input, textarea")) return;
-        // Android sends one for a long press too: the menu is already open (below)
-        if (Date.now() - swallow < 700 && closestTo(e, '[data-act="open"][data-id]')) {
+        // Android sends one of its own for a long press: the menu is already open (below)
+        if (e.isTrusted && Date.now() - swallow < 700 && closestTo(e, PRESSABLE)) {
             e.preventDefault();
             return;
         }
@@ -355,20 +358,22 @@ export function initKeys() {
         "pointerdown",
         e => {
             if (e.pointerType !== "touch") return;
-            const t = closestTo<HTMLElement>(e, '[data-act="open"][data-id], [data-act="watch-item"][data-id]');
+            const t = closestTo<HTMLElement>(e, PRESSABLE);
             if (!t || t.closest("#overlay .item7 .iside")) return;
             lift();
-            const id = t.dataset.id || "",
-                x = e.clientX,
+            const x = e.clientX,
                 y = e.clientY;
             press = {
                 x,
                 y,
                 t: setTimeout(() => {
                     press = null;
-                    swallow = Date.now();
                     navigator.vibrate?.(8);
-                    openCtx(id, x, y);
+                    // the right-click handler above opens the menu that belongs here
+                    t.dispatchEvent(
+                        new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: x, clientY: y })
+                    );
+                    swallow = Date.now();
                 }, 480),
             };
         },

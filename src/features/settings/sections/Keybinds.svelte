@@ -1,7 +1,7 @@
 <!--
     src/features/settings/sections/Keybinds.svelte
     ─────────────────────────────────────────────────────────────────
-      Settings › Keybinds: change any shortcut, or turn one off. Pressing the new keys is caught by the app's own key
+      Settings › Shortcuts: change any shortcut, or turn one off. Pressing the new keys is caught by the app's own key
       handling (core/keys.ts), which watches for ui.keyCapture.
     ─────────────────────────────────────────────────────────────────
 -->
@@ -56,7 +56,7 @@
     </div>
 {/snippet}
 
-<h2 class="sh">Keybinds</h2>
+<h2 class="sh">Shortcuts</h2>
 <p class="hint" style="margin-bottom:12px">Click Change, then press the keys you want (Esc cancels); “off” turns one off. On a card: ← → for the previous and next. Right-click any cover to score it.</p>
 <div class="keycols">{@render column("Getting around", NAV)}{@render column("Doing things", ACT)}</div>
 <div class="bar">

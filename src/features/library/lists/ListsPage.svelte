@@ -29,6 +29,6 @@
     });
 </script>
 
-{#if v.tier}<TierListPage />{:else}<HiddenNote />{#if v.open}{#key v.open.id}<ListView l={v.open} />{/key}{:else}<div class="ph"><div class="ttl"><p>Reading orders, watch orders, shortlists and tier lists. Numbered lists keep their order; drag to change it. Right-click a list to rename or duplicate it.</p></div><span class="spacer"></span><button class="btn" data-act="list-new" data-k="tier">+ Tier list</button><button class="btn gold" data-act="list-new">+ List</button></div>
+{#if v.tier}<TierListPage />{:else}<HiddenNote />{#if v.open}{#key v.open.id}<ListView l={v.open} />{/key}{:else}<div class="ph"><div class="ttl"><p>Reading orders, watch orders, shortlists and tier lists. Numbered lists keep their order; drag to change it. Right-click or long-press a list to rename or duplicate it.</p></div><span class="spacer"></span><button class="btn" data-act="list-new" data-k="tier">+ Tier list</button><button class="btn gold" data-act="list-new">+ List</button></div>
     <div class="frgrid">{#if v.cards?.queue}<ListCard c={v.cards.queue} />{/if}
       {#each v.cards?.lists || [] as c, i (i + c.id)}<ListCard {c} />{/each}</div>{/if}{/if}

@@ -42,7 +42,7 @@ const SET_SECS_ALL: [string, string][] = [
     ["data", "Data, sources & keys"],
     ["privacy", "Private collection"],
     ["ext", "Extensions"],
-    ["keys", "Keybinds"],
+    ["keys", "Shortcuts"],
     ["tags", "Tags"],
     ["advanced", "Advanced"],
 ];

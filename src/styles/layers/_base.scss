@@ -405,3 +405,26 @@ textarea{min-height:84px;resize:vertical}
 .x{min-width:24px;min-height:24px}
 input[type=range]{min-height:24px}
 .exprow{min-height:24px;align-items:center}
+
+// ── dropdowns and dates in the app's own style ──
+// Every <select> keeps the browser's own behaviour (the keyboard, a screen reader, a phone's wheel picker), and looks
+// like the rest of the app: no system arrow, the theme's colours, its radius. Where the browser lets a page draw the
+// open list too (appearance: base-select, Chrome and Edge 135+), the list is drawn as one of the app's menus.
+html select:not([multiple]){appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 13px) 52%,calc(100% - 9px) 52%;background-size:4px 4px,4px 4px;background-repeat:no-repeat;padding-right:24px!important;cursor:pointer;color-scheme:inherit}
+html select:not([multiple]):hover{border-color:color-mix(in srgb,var(--text) 30%,var(--line2))}
+html select:not([multiple]):focus-visible{border-color:var(--accent);outline:2px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:1px}
+select option{background:var(--panel2);color:var(--text)}
+@supports (appearance:base-select){
+    html select:not([multiple]){appearance:base-select;background-image:none;padding-right:8px!important;display:inline-flex;align-items:center;gap:8px}
+    html .field select:not([multiple]){display:flex}
+    select::picker-icon{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);opacity:.7;transition:transform .15s}
+    select:open::picker-icon{transform:translateY(1px) rotate(225deg)}
+    select::picker(select){appearance:base-select;background:var(--panel2);color:var(--text);border:1px solid var(--line2);border-radius:var(--r-sm,8px);box-shadow:var(--shadow);padding:4px;margin-block:4px;max-height:min(60vh,420px)}
+    select option{padding:7px 10px;border-radius:6px;font-size:13px;background:none}
+    select option:hover,select option:focus-visible{background:color-mix(in srgb,var(--text) 9%,transparent)}
+    select option:checked{background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--text)}
+    select option::checkmark{color:var(--accent)}
+}
+input[type="date"]{color-scheme:inherit;font-variant-numeric:tabular-nums}
+input[type="date"]::-webkit-calendar-picker-indicator{opacity:.55;cursor:pointer;filter:var(--date-icon,none)}
+input[type="date"]::-webkit-calendar-picker-indicator:hover{opacity:.9}

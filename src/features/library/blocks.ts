@@ -153,9 +153,9 @@ export const BLOCKS: Record<string, BlockDef<OvExtra>> = {
     },
     progress: { name: "In progress", d: "Where you are, with quick +1", w: 4, n: 8 },
     airing: { name: "Coming up", d: "Next episodes and chapters (AniList)", w: 4 },
-    queue: { name: "Up next", d: "Your queue", w: 4, link: ["go-list", "queue"] },
+    queue: { name: "Up next, the queue alone", d: "Your queue, without suggestions", w: 4, link: ["go-list", "queue"] },
     nextup: {
-        name: "Next up",
+        name: "Up next",
         d: "Your priority order (drag to change it), then suggestions",
         w: 4,
         n: 6,

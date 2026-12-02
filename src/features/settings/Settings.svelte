@@ -4,7 +4,7 @@
       Settings: one page, sections down the side
 
       General (you, how it opens, titles, dates, scores, offline) · Account & sync · Library · Appearance · Backdrops (beta) ·
-      Modes · Data, sources & keys · Private collection · Extensions · Keybinds · Tags · Advanced. Search finds a setting
+      Modes · Data, sources & keys · Private collection · Extensions · Shortcuts · Tags · Advanced. Search finds a setting
       in any. Each section is a component in sections/ (Account & sync is the account feature's, Backdrops the backdrops
       feature's). The page is drawn once and updates itself from the store: nothing you're typing in is redrawn.
     ─────────────────────────────────────────────────────────────────

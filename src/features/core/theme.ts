@@ -175,7 +175,7 @@ export const THEME_PRESETS: Record<string, Theme> = {
         glow: 0.35,
     },
     anilist: {
-        name: "AniList night",
+        name: "Night",
         backdrop: "night",
         bg: "#070d17",
         panel: "#0f1927",

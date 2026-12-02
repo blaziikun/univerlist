@@ -503,7 +503,7 @@ export interface Layout {
     [field: string]: unknown;
 }
 
-/** a key you can rebind (Settings › Keybinds): action id → keys */
+/** a key you can rebind (Settings › Shortcuts): action id → keys */
 export type KeyBindings = Record<string, string[] | string>; // an older version kept one key as a string
 
 /** Settings: what you chose. Features not yet in TypeScript keep theirs in the index signature */

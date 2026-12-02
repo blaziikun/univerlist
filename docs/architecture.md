@@ -295,7 +295,7 @@ never on `timeupdate`. What changes while it plays is written straight to the el
   over covers, a tier list's keys, Rank's ← → ↓, the search box's keys and presses, the sidebar's edge and peeking, a
   tab dragged along the bar) move into the component as `<svelte:document>` and `<svelte:window>` handlers, so
   they go when the screen does. Dragging rows or tiles into another place (a list's rows, Up next and the overview's
-  Next up, favourites, characters) is one small class, `library/lists/reorder.svelte.ts`: the page hands it its drag
+  Up next, favourites, characters) is one small class, `library/lists/reorder.svelte.ts`: the page hands it its drag
   events and draws the marks it keeps; the shared drag code in `core/events.ts` is gone. One that has to run before the app's own document listeners, as the older capture-phase
   one did, is the capture form (`ondragstartcapture`, `onkeydowncapture`), and stops the event the same way. What
   they change is the component's `$state` (the drop marks, the covers inside the box), never a class set from outside

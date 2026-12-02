@@ -132,7 +132,7 @@ export function setStatus(id: string, s: Status) {
     if (s !== "want") removeFromQueue(id);
     if (s === "done")
         toast(
-            `${STATUS_WORDS[MEDIA[was.medium].group].done}: ${cleanTitle(titleOf(was))}. Right-click its cover to score it.`,
+            `${STATUS_WORDS[MEDIA[was.medium].group].done}: ${cleanTitle(titleOf(was))}. Right-click or long-press its cover to score it.`,
             { label: "Undo", fn: undo }
         );
 }

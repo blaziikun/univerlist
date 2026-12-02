@@ -136,7 +136,7 @@
     </div>
 </Group>
 
-<Group title="Colours">
+<Group title="Colours" open={false}>
     <div class="colors">
         {#each COLOURS as [k, l] (k)}
             <label class="ctl colorc">
@@ -148,7 +148,7 @@
     <div class="bar">{#each LOOK as r (r[0])}{@render range(r)}{/each}</div>
 </Group>
 
-<Group title="Typography">
+<Group title="Typography" open={false}>
     <div class="bar">
         {#each [["fHead", "wHead", "Headings", "Heading font"], ["fUi", "wUi", "Text", "Text font"]] as [f, w, l, aria] (f)}
             <label class="ctl">{l}
@@ -169,7 +169,7 @@
     <div class="bar">{#each TYPE as r (r[0])}{@render range(r)}{/each}</div>
 </Group>
 
-<Group title="Shape">
+<Group title="Shape" open={false}>
     <div class="bar">{#each SHAPE as r (r[0])}{@render range(r)}{/each}</div>
     <Row label="Spines" hint="Books and games on a shelf. Real spine photos exist for games (from your proxy); for everything else a slice of the cover stands in, sized like the real thing.">
         {@render seg("theme-spine", [["cover", "Cut from the cover"], ["colour", "Solid colour"]], String(v.T.spine))}
