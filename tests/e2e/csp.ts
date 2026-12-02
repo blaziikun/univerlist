@@ -134,11 +134,26 @@ const srv = http.createServer((req, res) => {
     // Firefox and Zen (not run here) read 'self' as nothing on a page whose own policy sandboxes it, so ext-host.html's
     // frame-ancestors 'self' would then refuse the app and no extension would start. The app's frame does the sandboxing
     // and the offline copy (sw.js) never keeps ext-host.html: a kept copy carries the headers it came with until the file
-    // itself changes, so a fix to its headers wouldn't reach anyone who had visited before
+    // itself changes, so a fix to its headers wouldn't reach anyone who had visited before. The same for the Pathagoras
+    // bridge, whose rule must match it with its query (Workbox tests the path and query together)
     const sw = fs.readFileSync(path.join(DIST, "sw.js"), "utf8");
     ok(
         "ext-host.html isn't kept offline, and is never answered with the app",
-        !/url:\s*"ext-host\.html"/.test(sw) && sw.includes("/^\\/ext-host(\\.html)?$/"),
+        !/url:\s*"ext-host\.html"/.test(sw) && sw.includes("/^\\/ext-host(\\.html)?(\\?|$)/"),
+        (sw.match(/denylist:\[[^\]]*\]/) || [""])[0]
+    );
+    const denied = (path: string) =>
+        (sw.match(/denylist:\[([^\]]*)\]/)?.[1] || "")
+            .split(/,(?=\/)/)
+            .some(r => new RegExp(r.slice(1, r.lastIndexOf("/"))).test(path));
+    ok(
+        "the bridge isn't kept offline, and is never answered with the app, query and all",
+        !/url:\s*"bridge\.html"/.test(sw) &&
+            denied("/bridge?from=pathagoras") &&
+            denied("/bridge") &&
+            denied("/bridge.html?from=pathagoras") &&
+            !denied("/bridges") &&
+            !denied("/"),
         (sw.match(/denylist:\[[^\]]*\]/) || [""])[0]
     );
     // on both paths: Cloudflare sends /ext-host.html on to /ext-host (tests/e2e/ext-on-cloudflare.ts checks it for real)

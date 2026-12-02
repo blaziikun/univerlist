@@ -52,6 +52,7 @@ src/
 │   ├── backdrops/     the Backdrop builder
 │   ├── music/         albums, from MusicBrainz
 │   ├── update/        a new version ready, and the move to univerlist.app (moved.ts: the old address points people on)
+│   ├── bridge/        the Pathagoras bridge: books and changes between the learning app and your Learning books
 │   ├── account/       Account & sync
 │   └── update/        the "new version" notice
 └── styles/            tokens, reset, and the style layers (each refines the one before)
@@ -252,6 +253,17 @@ never on `timeupdate`. What changes while it plays is written straight to the el
   "showing" and its in-page drawing is made invisible (`.cues-hidden::cue`). Subtitles are on unless you turn them
   off: a track in your language comes on by itself however it's labelled (`player/lang.ts`, `langCode`, `subFor`),
   and turning them off lasts for that video only.
+- `bridge/pathagoras.ts`, `bridge/plan.ts`: the bridge to Pathagoras, the learning app. Pathagoras opens
+  `/bridge?from=pathagoras` in a small window; once the library has loaded, the page says it's ready, Pathagoras offers
+  its books and the changes you made there on purpose (protocol 2), and the window lists what would change. Nothing
+  happens until you press Allow. Offered books merge (a status only moves forward; a book that isn't here is added,
+  tagged Learning, with its dates); changes made on purpose (a status, a rating, off Learning, deleted) apply as made,
+  and only ever to Learning books. Then every Learning book goes back and the window closes. Messages go only to and
+  from `https://pathagoras.sayel.dev` and only the window that opened this one (`readOffer` reads them field by field).
+  `bridge.html` is the app's own page plus a noindex line (`tests/unit/bridge.test.ts` keeps the two in step); it's the
+  one address whose `Cross-Origin-Opener-Policy` lets the opener stay (`public/_headers`), and the service worker
+  leaves it to the network (`navigateFallbackDenylist`, which Workbox tests against the path with its query).
+  `tests/e2e/bridge.ts` runs it end to end against the real headers, service worker on, with a stand-in Pathagoras.
 - `watch-read/player/pip.ts` (`pipToggle`, `playingVideo`): I opens picture-in-picture. In Chrome and Edge, whose own
   window draws no subtitles, the stage (video, subtitles, play, the jumps) moves into a Document Picture-in-Picture
   window and back when it closes; the next episode's stage moves in by itself (`pipTakeIn`, `pipLetGo`), and Chrome

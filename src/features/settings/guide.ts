@@ -178,7 +178,7 @@ UniverList [Watch | Read]                      ← the switch only shows on thes
 
 The tag **Learning** marks what you're studying from: textbooks, a lecture series, a documentary. Put it on anything, like any tag (an entry's tags, or the bulk bar); filter by it in any mode. Academic books sit in Literature with every other book.
 
-A separate learning app will read and update what carries this tag. An older library or export with courses in it opens as usual: the books its courses held, and every academic book, get the tag (the courses themselves aren't kept).
+Pathagoras, the learning app, reads and updates what carries this tag: press **Sync with UniverList** there, and a small UniverList window lists exactly what would change here (deletions in bold) before you allow it. It only ever touches Learning books. An older library or export with courses in it opens as usual: the books its courses held, and every academic book, get the tag (the courses themselves aren't kept).
 
 ---
 
