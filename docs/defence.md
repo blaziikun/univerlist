@@ -577,8 +577,9 @@ address (the privacy page says so). I'd ship the Japanese subsets for those two 
 **How it works.** The service worker precaches the app itself, every `html`, `js`, `css`, `svg` and `png` file of the
 build up to 6 MiB each, except the stream player; fonts and hls.js are kept the first time they're used, in the
 `on-first-use` cache (`vite.config.ts`, `workbox`). Page loads fall back to the cached app, except `/api/`,
-`/extensions/` and
-the four redirect paths, which always go to the network (`navigateFallbackDenylist`). Updates wait to be accepted
+`/extensions/`, the
+four redirect paths, `ext-host` and `/bridge`, which always go to the network (`navigateFallbackDenylist`; Workbox tests
+each rule against the path with its query, so each ends at `?` or the end). Updates wait to be accepted
 (`registerType: "prompt"`): a new version shows "A new version of UniverList is ready" with Reload and Later, and the
 first install shows "Saved for offline use" for 6 s (`update/UpdateToast.svelte`). This only runs in a production build
 over http(s) (`main.ts`). `sw.js` is served `no-cache`, so the browser always checks for a new one (`public/_headers`).
